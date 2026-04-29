@@ -1,0 +1,2151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HSK 4 - Listening Simulator - Lição 2</title>
+    <style>
+        :root {
+            /* Estética Crystal / Light Glassmorphism */
+            --bg-gradient-1: #e0f8ff;
+            --bg-gradient-2: #cceeff;
+            --color-primary: #0284c7; /* Azul vivo educacional */
+            --color-primary-light: #e0f2fe;
+            --color-primary-hover: #0369a1;
+            
+            --glass-bg: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            
+            /* Feedback cores fortes exigidas */
+            --color-correct: #065f46; /* Verde Escuro */
+            --color-incorrect: #991b1b; /* Vermelho Escuro */
+            
+            --color-gold: #d97706; /* Adaptado para light theme */
+            --border-radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-1), var(--bg-gradient-2));
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden; 
+            position: relative;
+        }
+
+        .simulator-wrapper {
+            display: flex;
+            width: 95vw;
+            height: 95vh;
+            max-width: 1400px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            box-shadow: var(--glass-shadow);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* INSTRUCTIONS MODAL */
+        .info-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            color: var(--color-primary);
+            border: 1px solid var(--color-primary-light);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 20px;
+            font-style: italic;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 50;
+            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.2);
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .info-btn:hover { 
+            background: var(--color-primary); 
+            color: white;
+            transform: scale(1.05); 
+        }
+
+        .modal-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-content {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 35px;
+            border-radius: var(--border-radius);
+            max-width: 550px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            line-height: 1.6;
+            color: var(--text-main);
+        }
+        .modal-content h2 { color: var(--color-primary); margin-top: 0; text-align: center;}
+        .modal-content ul { padding-left: 20px; color: var(--text-main); }
+        .modal-content li { margin-bottom: 10px; }
+        .close-modal-btn {
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+            font-weight: bold;
+            font-size: 16px;
+            transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .close-modal-btn:hover { background: var(--color-primary-hover); transform: translateY(-2px); }
+
+        /* LEFT PANEL (COLLAPSIBLE) */
+        .left-panel {
+            width: 210px;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.4);
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 15px;
+            position: relative;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .left-panel.collapsed {
+            width: 80px;
+            padding: 30px 10px;
+        }
+
+        .toggle-btn {
+            position: absolute;
+            top: 20px;
+            right: -16px;
+            width: 32px;
+            height: 32px;
+            background: white;
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 10;
+            color: var(--color-primary);
+            transition: transform 0.4s ease;
+        }
+        .left-panel.collapsed .toggle-btn svg {
+            transform: rotate(180deg);
+        }
+
+        .svg-icon {
+            width: 48px;
+            height: 48px;
+            color: var(--color-primary);
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+        .left-panel.collapsed .svg-icon {
+            width: 32px;
+            height: 32px;
+        }
+
+        .test-info {
+            text-align: center;
+            margin-bottom: 25px;
+            width: 100%;
+            transition: opacity 0.3s;
+        }
+        .left-panel.collapsed .test-info,
+        .left-panel.collapsed .audio-instruction {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            position: absolute;
+        }
+
+        .test-info .chinese-text {
+            font-size: 24px;
+            margin: 0 0 5px 0;
+            color: var(--color-primary);
+            font-weight: bold;
+        }
+
+        .test-info .pinyin-display {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            display: none; 
+        }
+
+        .audio-instruction {
+            color: var(--color-primary-hover);
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: auto;
+            padding: 10px 15px;
+            border: 1px solid var(--color-primary-light);
+            border-radius: 20px;
+            background: white;
+            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.1);
+            text-align: center;
+            transition: opacity 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        /* RIGHT PANEL */
+        .right-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 25px 40px;
+            overflow-y: auto;
+            position: relative;
+            background: transparent;
+        }
+
+        /* SCROLLBAR CUSTOMIZATION */
+        .right-panel::-webkit-scrollbar { width: 8px; }
+        .right-panel::-webkit-scrollbar-track { background: transparent; }
+        .right-panel::-webkit-scrollbar-thumb { background: rgba(2, 132, 199, 0.3); border-radius: 4px; }
+        .right-panel::-webkit-scrollbar-thumb:hover { background: var(--color-primary); }
+
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--glass-border);
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+            flex-shrink: 0;
+        }
+
+        .progress-indicator {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .part-indicator {
+            background: var(--color-primary-light);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--color-primary);
+        }
+
+        /* INTRO SCREEN STYLES */
+        .intro-container {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            animation: fadeIn 0.5s ease;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .intro-title {
+            color: var(--color-primary);
+            font-size: 26px;
+            font-weight: bold;
+            border-bottom: 2px solid var(--color-primary-light);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .intro-instructions {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--color-primary);
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .example-box {
+            background: rgba(255,255,255,0.6);
+            border: 1px solid var(--glass-border);
+            border-left: 4px solid var(--color-gold);
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .example-label {
+            color: var(--text-muted);
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-start-part {
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            margin-bottom: 20px;
+            align-self: center;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(2, 132, 199, 0.3);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-start-part:hover { background: var(--color-primary-hover); transform: translateY(-2px); }
+
+        /* TEXT DISPLAYS (Questions) */
+        .question-container {
+            display: flex;
+            flex-direction: column;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .text-block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .action-buttons-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn-translate-inline {
+            background: white;
+            border: 1px solid var(--color-primary-light);
+            color: var(--color-primary);
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-translate-inline:hover {
+            background: var(--color-primary-light);
+        }
+
+        .translation-display {
+            color: var(--text-muted);
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #cbd5e1;
+            font-size: 15px;
+            display: none;
+            line-height: 1.5;
+        }
+
+        .instruction-block {
+            margin-bottom: 15px;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--color-gold);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .text-block {
+            margin-bottom: 15px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid var(--color-primary);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .text-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .chinese-text {
+            font-size: 24px;
+            line-height: 1.8;
+            letter-spacing: 1px;
+            color: var(--text-main);
+        }
+
+        .char-interactive {
+            cursor: pointer;
+            display: inline-block;
+            transition: color 0.2s, background-color 0.2s;
+            border-radius: 4px;
+            padding: 0 2px;
+        }
+
+        .char-interactive:hover {
+            color: var(--color-primary-hover);
+            background-color: var(--color-primary-light);
+        }
+
+        .pinyin-display {
+            font-size: 16px;
+            color: #059669; /* Verde levemente escuro para pinyin */
+            margin-top: 10px;
+            line-height: 1.4;
+            display: none;
+            padding-top: 8px;
+            border-top: 1px dashed #cbd5e1;
+        }
+
+        /* OPTIONS */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .options-container.tf-mode {
+            flex-direction: row;
+            justify-content: flex-start;
+            gap: 20px;
+        }
+
+        .option-wrapper {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #cbd5e1;
+            color: var(--text-main);
+            padding: 14px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            text-align: left;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .option-btn:hover:not(.locked) {
+            border-color: var(--color-primary);
+            background: var(--color-primary-light);
+        }
+
+        .option-btn.selected {
+            border-color: var(--color-primary);
+            background: #f0f9ff;
+            box-shadow: 0 0 0 2px var(--color-primary-light);
+        }
+        
+        .option-btn.locked { cursor: default; }
+
+        /* GABARITO STATES */
+        .option-btn.is-correct {
+            border-color: var(--color-correct) !important;
+            background-color: var(--color-correct) !important;
+            color: white !important;
+            box-shadow: 0 4px 10px rgba(6, 95, 70, 0.3) !important;
+        }
+        .option-btn.is-incorrect {
+            border-color: var(--color-incorrect) !important;
+            background-color: var(--color-incorrect) !important;
+            color: white !important;
+            box-shadow: 0 4px 10px rgba(153, 27, 27, 0.3) !important;
+        }
+
+        .option-btn.tf-btn {
+            font-size: 40px;
+            width: 90px;
+            height: 90px;
+            justify-content: center;
+            border-radius: 12px;
+        }
+
+        .option-controls {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        /* SUPPORT CONTROLS */
+        .support-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .support-btn {
+            background: white;
+            color: var(--color-primary);
+            border: 1px solid var(--color-primary-light);
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .support-btn:hover { background: var(--color-primary-light); }
+        .support-btn.active { 
+            background: var(--color-primary); 
+            border-color: var(--color-primary); 
+            color: white;
+        }
+
+        .btn-check { 
+            background: var(--color-primary); 
+            border-color: var(--color-primary); 
+            color: white; 
+            font-weight: bold; 
+            margin-left: auto;
+        }
+        .btn-check:hover:not(:disabled) { background: var(--color-primary-hover); transform: translateY(-1px);}
+        .btn-check:disabled { opacity: 0.5; cursor: not-allowed; background: #cbd5e1; border-color: #cbd5e1; color: #64748b; transform: none;}
+
+        .btn-exp { 
+            background: #fffbeb; 
+            border-color: #fcd34d; 
+            color: #b45309; 
+            display: none;
+        }
+        .btn-exp:hover { background: #fef3c7; }
+
+        /* EXPLANATION MODAL */
+        .explanation-box {
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            border-radius: 4px 8px 8px 4px;
+            margin-bottom: 15px;
+            display: none;
+            line-height: 1.6;
+            font-size: 15px;
+            color: #78350f;
+        }
+
+        .explanation-box h4 { margin: 0 0 8px 0; color: #b45309; font-size: 16px; display: flex; align-items: center; gap: 6px;}
+
+        /* NAVIGATION */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 2px solid var(--glass-border);
+            flex-wrap: wrap;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .nav-btn {
+            background: white;
+            border: 1px solid #cbd5e1;
+            color: var(--text-muted);
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-btn:hover:not(:disabled) { 
+            border-color: var(--color-primary); 
+            color: var(--color-primary); 
+        }
+        .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none;}
+        
+        .nav-part-btn {
+            background: var(--color-primary-light);
+            border-color: var(--color-primary-light);
+            color: var(--color-primary-hover);
+        }
+        .nav-part-btn:hover:not(:disabled) {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        /* RESULTS SCREEN */
+        .results-container {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            animation: fadeIn 0.5s ease;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .results-summary {
+            background: white;
+            border: 1px solid var(--glass-border);
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        
+        .results-score {
+            font-size: 42px;
+            color: var(--color-primary);
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .results-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .result-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #cbd5e1;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .result-item.correct { border-left-color: var(--color-correct); }
+        .result-item.incorrect { border-left-color: var(--color-incorrect); }
+        .result-item.unanswered { border-left-color: var(--color-gold); }
+        
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        .status-badge.correct { color: var(--color-correct); }
+        .status-badge.incorrect { color: var(--color-incorrect); }
+        .status-badge.unanswered { color: var(--color-gold); }
+
+        /* TOOLTIP */
+        #tooltip {
+            position: fixed;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid #334155;
+            padding: 15px;
+            border-radius: 12px;
+            pointer-events: none;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            min-width: 160px;
+            max-width: 300px;
+            backdrop-filter: blur(4px);
+            color: white;
+        }
+
+        .tt-word { text-align: center; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #334155;}
+        .tt-pinyin { color: #38bdf8; font-size: 18px; font-weight: bold; margin-bottom: 4px; letter-spacing: 1px;}
+        .tt-trans { color: #fcd34d; font-size: 15px; font-weight: bold;}
+        
+        .tt-chars { display: flex; flex-direction: column; gap: 6px; }
+        .tt-char-item { font-size: 13px; color: #e2e8f0; display: flex; gap: 8px; align-items: baseline; }
+        .tt-char-item strong { color: white; font-size: 16px; }
+        .tt-char-item span { color: #38bdf8; font-size: 12px;}
+
+        /* RESPONSIVENESS */
+        @media (max-width: 900px) {
+            .simulator-wrapper { 
+                flex-direction: column; 
+                height: 100vh; 
+                width: 100vw; 
+                border-radius: 0; 
+                border: none; 
+            }
+            .left-panel { 
+                width: 100% !important; 
+                flex-direction: row; 
+                padding: 15px 20px; 
+                border-right: none; 
+                border-bottom: 1px solid var(--glass-border); 
+                justify-content: flex-start;
+                gap: 15px;
+            }
+            .toggle-btn { display: none; } 
+            .info-btn { top: 15px; left: auto; right: 20px; width: 35px; height: 35px; font-size: 16px; }
+            .svg-icon { width: 32px; height: 32px; margin-bottom: 0;}
+            
+            .left-panel.collapsed .test-info { opacity: 1; visibility: visible; position: static; pointer-events: auto;}
+            
+            .test-info { 
+                text-align: left; 
+                margin-bottom: 0; 
+                display: flex; 
+                flex-direction: column; 
+                align-items: flex-start;
+            }
+            .test-info .chinese-text { font-size: 20px; margin: 0; }
+            .test-info #title-sub { font-size: 14px; margin-top: 2px !important; }
+            .test-info .pinyin-display { text-align: left; margin-top: 2px; }
+            .audio-instruction { display: none; } 
+            
+            .right-panel { flex: 1; padding: 20px; }
+            .options-container.tf-mode { gap: 15px; justify-content: center; }
+            .option-btn.tf-btn { width: 70px; height: 70px; font-size: 30px; }
+            
+            .support-controls { justify-content: center; gap: 8px;}
+            .btn-check { margin-left: 0; width: 100%; margin-top: 8px;}
+            .navigation { justify-content: center; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <button class="info-btn" id="btn-info" title="Informações">i</button>
+
+    <div class="simulator-wrapper">
+        <!-- LEFT PANEL (COLLAPSIBLE) -->
+        <div class="left-panel" id="left-panel">
+            <button class="toggle-btn" id="btn-toggle-panel" title="Expandir/Recolher">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </button>
+            
+            <!-- SVG Headphone Icon Minimalista -->
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+                <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+            </svg>
+
+            <div class="test-info">
+                <div class="chinese-text" id="title-main"></div>
+                <div class="pinyin-display" id="title-main-py" style="display: none;"></div>
+                <div class="chinese-text" style="font-size: 18px; margin-top: 10px;" id="title-sub"></div>
+                <div class="pinyin-display" style="font-size: 14px; display: none;" id="title-sub-py"></div>
+            </div>
+            
+            <div class="audio-instruction">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+                Ouça ao áudio
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="right-panel" id="interaction-area">
+            <div class="header-bar">
+                <div class="progress-indicator" id="progress-text"></div>
+                <div class="part-indicator" id="part-text"></div>
+            </div>
+
+            <!-- INTRO SCREEN (For Parts) -->
+            <div class="intro-container" id="intro-screen">
+                <div class="intro-title chinese-text" id="intro-title-text"></div>
+                <div class="pinyin-display" id="intro-title-pinyin"></div>
+                
+                <div class="intro-instructions chinese-text" style="font-size: 20px;" id="intro-instructions-text"></div>
+                <div class="pinyin-display" id="intro-instructions-pinyin"></div>
+
+                <div id="intro-examples-area"></div>
+                <button class="btn-start-part" id="btn-start-part">
+                    Começar Exercícios
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </button>
+            </div>
+
+            <!-- QUESTION SCREEN -->
+            <div class="question-container" id="question-screen" style="display: none;">
+                
+                <!-- INSTRUCTION -->
+                <div class="instruction-block" id="instruction-block">
+                    <div class="text-block-header">
+                        <div class="text-label">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            Instrução
+                        </div>
+                        <div class="action-buttons-group">
+                            <button class="btn-translate-inline" onclick="toggleTrans('instruction-pinyin')">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 19 7-14 7 14"/><path d="M8 13h8"/></svg> Pinyin
+                            </button>
+                            <button class="btn-translate-inline" onclick="toggleTrans('instruction-trans')">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg> Tradução
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chinese-text" style="font-size: 20px;" id="instruction-chars"></div>
+                    <div class="pinyin-display" id="instruction-pinyin"></div>
+                    <div class="translation-display" id="instruction-trans"></div>
+                </div>
+
+                <!-- AUDIO SCRIPT -->
+                <div class="text-block" id="script-block" style="display: none;">
+                    <div class="text-block-header">
+                        <div class="text-label">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            Texto do Áudio
+                        </div>
+                        <div class="action-buttons-group">
+                            <button class="btn-translate-inline" onclick="toggleTrans('script-pinyin')">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 19 7-14 7 14"/><path d="M8 13h8"/></svg> Pinyin
+                            </button>
+                            <button class="btn-translate-inline" onclick="toggleTrans('script-trans')">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg> Tradução
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chinese-text" id="script-chars"></div>
+                    <div class="pinyin-display" id="script-pinyin"></div>
+                    <div class="translation-display" id="script-trans"></div>
+                </div>
+
+                <!-- QUESTION -->
+                <div class="text-block" id="question-block">
+                    <div class="text-block-header">
+                        <div class="text-label">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                            Questão / Afirmação
+                        </div>
+                        <div class="action-buttons-group">
+                            <button class="btn-translate-inline" onclick="toggleTrans('question-pinyin')">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 19 7-14 7 14"/><path d="M8 13h8"/></svg> Pinyin
+                            </button>
+                            <button class="btn-translate-inline" onclick="toggleTrans('question-trans')">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg> Tradução
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chinese-text" id="question-chars"></div>
+                    <div class="pinyin-display" id="question-pinyin"></div>
+                    <div class="translation-display" id="question-trans"></div>
+                </div>
+
+                <!-- OPTIONS -->
+                <div class="options-area-wrapper">
+                    <div class="text-block-header" style="margin-bottom: 12px;">
+                        <div class="text-label">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                            Opções
+                        </div>
+                    </div>
+                    <div class="options-container" id="options-area"></div>
+                </div>
+
+                <!-- EXPLANATION -->
+                <div class="explanation-box" id="explanation-display"></div>
+
+                <!-- SUPPORT CONTROLS -->
+                <div class="support-controls">
+                    <button class="support-btn" id="btn-toggle-script">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                        Mostrar Texto do Áudio
+                    </button>
+                    <button class="support-btn btn-exp" id="btn-show-exp">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                        Ver Explicação
+                    </button>
+                    <button class="support-btn btn-check" id="btn-check-answer">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        Checar Resposta
+                    </button>
+                </div>
+            </div>
+
+            <!-- RESULTS SCREEN -->
+            <div class="results-container" id="results-screen">
+                <h2 class="chinese-text" style="color: var(--color-primary); text-align: center; font-size: 28px; font-weight: bold;">Resultado Final</h2>
+                
+                <div class="results-summary">
+                    <div style="font-size: 16px; color: var(--text-muted); font-weight: 600;">Você acertou</div>
+                    <div class="results-score" id="results-score-text">0 / 22</div>
+                    <div style="font-size: 14px; color: var(--text-muted);" id="results-percentage">0% de aproveitamento</div>
+                </div>
+
+                <div class="text-label" style="margin-bottom: 8px;">Resumo das Questões</div>
+                <div class="results-list" id="results-list"></div>
+                
+                <button class="btn-start-part" onclick="location.reload()" style="margin-top: 20px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    Refazer Teste
+                </button>
+            </div>
+
+            <!-- NAVIGATION -->
+            <div class="navigation" id="navigation-bar" style="display: none;">
+                <button class="nav-btn nav-part-btn" id="btn-prev-part">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg>
+                    Parte Anterior
+                </button>
+                <button class="nav-btn" id="btn-prev">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                    Anterior
+                </button>
+                <button class="nav-btn" id="btn-next">
+                    Próximo
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <button class="nav-btn nav-part-btn" id="btn-next-part">
+                    Próxima Parte
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 17 5-5-5-5"/><path d="m6 17 5-5-5-5"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL INFORMAÇÕES -->
+    <div class="modal-overlay" id="info-modal">
+        <div class="modal-content">
+            <h2>Instruções de Interatividade</h2>
+            <p>Este simulador foi projetado para impulsionar seu aprendizado da língua chinesa:</p>
+            <ul>
+                <li><strong>Clique Esquerdo no Caractere:</strong> Exibe a palavra completa (Pinyin e Tradução), além da tradução de cada caractere individual que a compõe.</li>
+                <li><strong>Clique Direito no Caractere:</strong> Oculta o Pinyin e exibe <em>apenas a tradução</em>, ideal para treinar a leitura sem apoio fonético.</li>
+                <li><strong>Botões de Tradução e Pinyin:</strong> Você pode revelar a tradução e o pinyin individualmente para cada frase, texto ou opção, através dos botões minimalistas distribuídos pela interface.</li>
+            </ul>
+            <button class="close-modal-btn" id="btn-close-modal">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                Entendi, começar!
+            </button>
+        </div>
+    </div>
+
+    <!-- TOOLTIP ELEMENT -->
+    <div id="tooltip">
+        <div class="tt-word">
+            <div class="tt-pinyin" id="tt-pinyin-text"></div>
+            <div class="tt-trans" id="tt-trans-text"></div>
+        </div>
+        <div class="tt-chars" id="tt-chars-breakdown"></div>
+    </div>
+
+    <script>
+        // Toggle Left Panel
+        document.getElementById('btn-toggle-panel').addEventListener('click', () => {
+            document.getElementById('left-panel').classList.toggle('collapsed');
+        });
+
+        // --- DICIONÁRIOS COMPLETOS (Lição 2 + Base) ---
+        const wordsDict = {
+            "朋友": {p: "péngyou", t: "amigo"}, "真正": {p: "zhēnzhèng", t: "verdadeiro/real"}, 
+            "平时": {p: "píngshí", t: "normalmente"}, "主动": {p: "zhǔdòng", t: "iniciativa"},
+            "打电话": {p: "dǎ diànhuà", t: "telefonar"}, "等到": {p: "děngdào", t: "esperar até"},
+            "需要": {p: "xūyào", t: "precisar"}, "帮助": {p: "bāngzhù", t: "ajudar"},
+            "联系": {p: "liánxì", t: "contatar/conectar"}, "知道": {p: "zhīdào", t: "saber"},
+            "友谊": {p: "yǒuyì", t: "amizade"}, "容易": {p: "róngyì", t: "fácil"},
+            "现在": {p: "xiànzài", t: "agora"}, "之间": {p: "zhījiān", t: "entre"},
+            "经常": {p: "jīngcháng", t: "frequentemente"}, "各种": {p: "gèzhǒng", t: "vários tipos"},
+            "幽默": {p: "yōumò", t: "humor/humorístico"}, "短信": {p: "duǎnxìn", t: "SMS/mensagem"},
+            "生活": {p: "shēnghuó", t: "vida"}, "带来": {p: "dàilái", t: "trazer"},
+            "快乐": {p: "kuàilè", t: "alegria"}, "如果": {p: "rúguǒ", t: "se/caso"},
+            "同样": {p: "tóngyàng", t: "mesmo/igual"}, "收到": {p: "shōudào", t: "receber"},
+            "相信": {p: "xiāngxìn", t: "acreditar"}, "出来": {p: "chūlái", t: "sair/conseguir"},
+            "麻烦": {p: "máfan", t: "incômodo/incomodar"}, "天天": {p: "tiāntiān", t: "todos os dias"},
+            "一起": {p: "yīqǐ", t: "juntos"}, "一定": {p: "yīdìng", t: "certamente"},
+            "遇到": {p: "yùdào", t: "encontrar/deparar-se"}, "困难": {p: "kùnnán", t: "dificuldade"},
+            "努力": {p: "nǔlì", t: "esforçar-se"}, "热情": {p: "rèqíng", t: "entusiasta/caloroso"},
+            "打开": {p: "dǎkāi", t: "abrir"}, "大门": {p: "dàmén", t: "porta principal"},
+            "因为": {p: "yīnwèi", t: "porque"}, "聊天儿": {p: "liáotiānr", t: "bater papo"},
+            "毕业": {p: "bìyè", t: "graduar-se/formar-se"}, "高兴": {p: "gāoxìng", t: "feliz"},
+            "马上": {p: "mǎshàng", t: "imediatamente/logo"}, "开始": {p: "kāishǐ", t: "começar"},
+            "难过": {p: "nánguò", t: "triste"}, "许多": {p: "xǔduō", t: "muitos"},
+            "以后": {p: "yǐhòu", t: "depois/no futuro"}, "见面": {p: "jiànmiàn", t: "encontrar-se"},
+            "机会": {p: "jīhuì", t: "oportunidade"}, "楼下": {p: "lóuxià", t: "andar de baixo"},
+            "走走": {p: "zǒuzou", t: "caminhar"}, "逛街": {p: "guàngjiē", t: "fazer compras/passear"},
+            "同意": {p: "tóngyì", t: "concordar"}, "礼物": {p: "lǐwù", t: "presente"},
+            "附近": {p: "fùjìn", t: "por perto/redondezas"}, "东西": {p: "dōngxi", t: "coisas"},
+            "回去": {p: "huíqù", t: "voltar"}, "飞机": {p: "fēijī", t: "avião"},
+            "机场": {p: "jīchǎng", t: "aeroporto"}, "医院": {p: "yīyuàn", t: "hospital"},
+            "火车站": {p: "huǒchēzhàn", t: "estação de trem"}, "图书馆": {p: "túshūguǎn", t: "biblioteca"},
+            "怎么": {p: "zěnme", t: "como/por que"}, "清楚": {p: "qīngchu", t: "claro/limpo"},
+            "超市": {p: "chāoshì", t: "supermercado"}, "出租车": {p: "chūzūchē", t: "táxi"},
+            "篮球": {p: "lánqiú", t: "basquete"}, "练习": {p: "liànxí", t: "praticar"},
+            "周末": {p: "zhōumò", t: "fim de semana"}, "每次": {p: "měicì", t: "cada vez"},
+            "小时": {p: "xiǎoshí", t: "hora"}, "游泳": {p: "yóuyǒng", t: "nadar"},
+            "足球": {p: "zúqiú", t: "futebol"}, "中午": {p: "zhōngwǔ", t: "meio-dia"},
+            "请假": {p: "qǐngjià", t: "pedir folga/licença"}, "接你": {p: "jiē nǐ", t: "te buscar"},
+            "专门": {p: "zhuānmén", t: "especialmente"}, "行李": {p: "xíngli", t: "bagagem"},
+            "放心": {p: "fàngxīn", t: "tranquilizar-se"}, "希望": {p: "xīwàng", t: "esperar/desejar"},
+            "不用": {p: "bùyòng", t: "não precisar"}, "镜子": {p: "jìngzi", t: "espelho"},
+            "帮忙": {p: "bāngmáng", t: "ajudar"}, "非常": {p: "fēicháng", t: "muito"},
+            "感谢": {p: "gǎnxiè", t: "agradecer"}, "刚才": {p: "gāngcái", t: "agora há pouco"},
+            "重新": {p: "chóngxīn", t: "novamente"}, "地方": {p: "dìfang", t: "lugar"},
+            "检查": {p: "jiǎnchá", t: "verificar/examinar"}, "女儿": {p: "nǚ'ér", t: "filha"},
+            "差不多": {p: "chàbuduō", t: "quase/mais ou menos"}, "上班": {p: "shàngbān", t: "trabalhar/ir ao trabalho"},
+            "医生": {p: "yīshēng", t: "médico"}, "学生": {p: "xuéshēng", t: "estudante"},
+            "老师": {p: "lǎoshī", t: "professor"}, "司机": {p: "sījī", t: "motorista"},
+            "走路": {p: "zǒulù", t: "caminhar"}, "自行车": {p: "zìxíngchē", t: "bicicleta"},
+            "昨天": {p: "zuótiān", t: "ontem"}, "关系": {p: "guānxi", t: "relação/importa"},
+            "过去": {p: "guòqù", t: "passar por"}, "锻炼": {p: "duànliàn", t: "exercitar-se"},
+            "身体": {p: "shēntǐ", t: "corpo/saúde"}, "跑步": {p: "pǎobù", t: "correr"},
+            "星期": {p: "xīngqī", t: "semana"}, "适应": {p: "shìyìng", t: "adaptar-se"},
+            "天气": {p: "tiānqì", t: "clima/tempo"}, "衣服": {p: "yīfu", t: "roupas"},
+            "告诉": {p: "gàosu", t: "contar/avisar"}, "问题": {p: "wèntí", t: "problema/questão"},
+            "回家": {p: "huíjiā", t: "voltar para casa"}, "一会儿": {p: "yīhuìr", t: "um pouco/logo"},
+            "再见": {p: "zàijiàn", t: "tchau"}, "爬山": {p: "páshān", t: "escalar montanha"},
+            "洗澡": {p: "xǐzǎo", t: "tomar banho"}, "后天": {p: "hòutiān", t: "depois de amanhã"},
+            "同学": {p: "tóngxué", t: "colega de classe"}, "聚会": {p: "jùhuì", t: "reunião/encontro"},
+            "当然": {p: "dāngrán", t: "certamente"}, "一半": {p: "yībàn", t: "metade"},
+            "国外": {p: "guówài", t: "exterior"}, "已经": {p: "yǐjīng", t: "já"},
+            "大家": {p: "dàjiā", t: "todos"}, "师生": {p: "shīshēng", t: "professor e aluno"},
+            "男女人": {p: "nánnǚrén", t: "homem e mulher"}, "请客": {p: "qǐngkè", t: "pagar a conta/convidar"},
+            "新家": {p: "xīnjiā", t: "casa nova"}, "晚上": {p: "wǎnshang", t: "à noite"},
+            "正好": {p: "zhènghǎo", t: "oportunamente/exatamente"}, "房子": {p: "fángzi", t: "casa"},
+            "名字": {p: "míngzi", t: "nome"}, "好像": {p: "hǎoxiàng", t: "parece que"},
+            "环境": {p: "huánjìng", t: "ambiente"}, "安静": {p: "ānjìng", t: "silencioso/calmo"},
+            "结婚": {p: "jiéhūn", t: "casar"}, "经理": {p: "jīnglǐ", t: "gerente"},
+            "觉得": {p: "juéde", t: "achar/sentir"}, "男朋友": {p: "nánpéngyǒu", t: "namorado"},
+            "女朋友": {p: "nǚpéngyou", t: "namorada"}, "下面": {p: "xiàmiàn", t: "abaixo"},
+            "回答": {p: "huídá", t: "responder"}, "一般": {p: "yībān", t: "comum/geral"},
+            "奇怪": {p: "qíguài", t: "estranho"}, "漂亮": {p: "piàoliang", t: "bonito"},
+            "好看": {p: "hǎokàn", t: "bonito/bom de ver"}, "干净": {p: "gānjìng", t: "limpo"},
+            "运动": {p: "yùndòng", t: "esporte"}, "邻居": {p: "línjū", t: "vizinho"},
+            "旁边": {p: "pángbiān", t: "ao lado"}, "这样": {p: "zhèyàng", t: "desta forma"},
+            "更好": {p: "gènghǎo", t: "ainda melhor"}, "爱好": {p: "àihào", t: "hobby/passatempo"},
+            "好处": {p: "hǎochù", t: "vantagem/benefício"}
+        };
+
+        const charDict = {
+            "我": {p: "wǒ", t: "eu"}, "他": {p: "tā", t: "ele"}, "她": {p: "tā", t: "ela"},
+            "和": {p: "hé", t: "e/com"}, "是": {p: "shì", t: "ser/sim"}, "在": {p: "zài", t: "em"},
+            "真": {p: "zhēn", t: "verdade/real"}, "正": {p: "zhèng", t: "correto/reto"},
+            "朋": {p: "péng", t: "amigo"}, "友": {p: "yǒu", t: "amigo"},
+            "平": {p: "píng", t: "plano/pacífico"}, "时": {p: "shí", t: "tempo"},
+            "主": {p: "zhǔ", t: "principal/mestre"}, "动": {p: "dòng", t: "mover/ação"},
+            "打": {p: "dǎ", t: "bater/fazer"}, "电": {p: "diàn", t: "eletricidade"}, "话": {p: "huà", t: "fala/palavra"},
+            "等": {p: "děng", t: "esperar/classe"}, "到": {p: "dào", t: "chegar"},
+            "需": {p: "xū", t: "precisar"}, "要": {p: "yào", t: "querer/precisar"},
+            "帮": {p: "bāng", t: "ajudar"}, "助": {p: "zhù", t: "auxiliar"},
+            "联": {p: "lián", t: "unir"}, "系": {p: "xì", t: "sistema/laço"},
+            "知": {p: "zhī", t: "saber"}, "道": {p: "dào", t: "caminho"},
+            "谊": {p: "yì", t: "amizade/afeto"}, "容": {p: "róng", t: "conter/tolerar"}, "易": {p: "yì", t: "fácil/mudar"},
+            "现": {p: "xiàn", t: "aparecer/agora"}, "之": {p: "zhī", t: "de/ir"}, "间": {p: "jiān", t: "espaço/entre"},
+            "经": {p: "jīng", t: "passar/clássico"}, "常": {p: "cháng", t: "frequente"},
+            "各": {p: "gè", t: "cada"}, "种": {p: "zhǒng", t: "tipo/semente"},
+            "幽": {p: "yōu", t: "silencioso/profundo"}, "默": {p: "mò", t: "calado"},
+            "短": {p: "duǎn", t: "curto"}, "信": {p: "xìn", t: "carta/acreditar"},
+            "生": {p: "shēng", t: "nascer/vida"}, "活": {p: "huó", t: "viver/vivo"},
+            "带": {p: "dài", t: "levar/cinto"}, "来": {p: "lái", t: "vir"},
+            "快": {p: "kuài", t: "rápido/feliz"}, "乐": {p: "lè", t: "alegria/música"},
+            "如": {p: "rú", t: "como/se"}, "果": {p: "guǒ", t: "fruto/resultado"},
+            "同": {p: "tóng", t: "mesmo"}, "样": {p: "yàng", t: "aparência/tipo"},
+            "收": {p: "shōu", t: "receber"}, "相": {p: "xiāng", t: "mútuo/aparência"},
+            "出": {p: "chū", t: "sair"}, "麻": {p: "má", t: "cânhamo/dormente"}, "烦": {p: "fán", t: "incômodo/aborrecer"},
+            "天": {p: "tiān", t: "céu/dia"}, "起": {p: "qǐ", t: "levantar/iniciar"},
+            "一": {p: "yī", t: "um"}, "定": {p: "dìng", t: "fixar/certamente"},
+            "遇": {p: "yù", t: "encontrar"}, "困": {p: "kùn", t: "cercar/dificuldade"}, "难": {p: "nán", t: "difícil"},
+            "努": {p: "nǔ", t: "esforço"}, "力": {p: "lì", t: "força"},
+            "热": {p: "rè", t: "quente"}, "情": {p: "qíng", t: "sentimento"},
+            "开": {p: "kāi", t: "abrir"}, "大": {p: "dà", t: "grande"}, "门": {p: "mén", t: "porta"},
+            "因": {p: "yīn", t: "causa"}, "为": {p: "wèi", t: "por/para"},
+            "聊": {p: "liáo", t: "conversar"}, "毕": {p: "bì", t: "terminar"}, "业": {p: "yè", t: "ocupação"},
+            "高": {p: "gāo", t: "alto"}, "兴": {p: "xìng", t: "ânimo/alegria"},
+            "马": {p: "mǎ", t: "cavalo"}, "上": {p: "shàng", t: "acima/subir"},
+            "始": {p: "shǐ", t: "começar"}, "过": {p: "guò", t: "passar/cruzar"},
+            "许": {p: "xǔ", t: "permitir/muitos"}, "多": {p: "duō", t: "muitos"},
+            "以": {p: "yǐ", t: "com/usar"}, "后": {p: "hòu", t: "depois/trás"},
+            "见": {p: "jiàn", t: "ver"}, "面": {p: "miàn", t: "rosto/lado"},
+            "机": {p: "jī", t: "máquina/oportunidade"}, "会": {p: "huì", t: "saber/reunião"},
+            "楼": {p: "lóu", t: "edifício/andar"}, "下": {p: "xià", t: "abaixo/descer"},
+            "走": {p: "zǒu", t: "caminhar"}, "逛": {p: "guàng", t: "passear"}, "街": {p: "jiē", t: "rua"},
+            "意": {p: "yì", t: "ideia/sentido"}, "礼": {p: "lǐ", t: "cerimônia/presente"}, "物": {p: "wù", t: "coisa/objeto"},
+            "附": {p: "fù", t: "anexar"}, "近": {p: "jìn", t: "perto"},
+            "东": {p: "dōng", t: "leste"}, "西": {p: "xī", t: "oeste/coisa"},
+            "回": {p: "huí", t: "voltar"}, "去": {p: "qù", t: "ir"},
+            "飞": {p: "fēi", t: "voar"}, "场": {p: "chǎng", t: "praça/local"},
+            "医": {p: "yī", t: "médico"}, "院": {p: "yuàn", t: "pátio/instituição"},
+            "火": {p: "huǒ", t: "fogo"}, "车": {p: "chē", t: "veículo"}, "站": {p: "zhàn", t: "ficar em pé/estação"},
+            "图": {p: "tú", t: "mapa/imagem"}, "书": {p: "shū", t: "livro"}, "馆": {p: "guǎn", t: "pavilhão"},
+            "怎": {p: "zěn", t: "como"}, "么": {p: "me", t: "sufixo"}, "清": {p: "qīng", t: "claro/limpo"}, "楚": {p: "chǔ", t: "claro/nítido"},
+            "超": {p: "chāo", t: "superar"}, "市": {p: "shì", t: "mercado/cidade"},
+            "租": {p: "zū", t: "alugar"}, "篮": {p: "lán", t: "cesta"}, "球": {p: "qiú", t: "bola"},
+            "练": {p: "liàn", t: "praticar"}, "习": {p: "xí", t: "estudar/hábito"},
+            "周": {p: "zhōu", t: "semana"}, "末": {p: "mò", t: "fim"},
+            "每": {p: "měi", t: "cada"}, "次": {p: "cì", t: "vez"}, "小": {p: "xiǎo", t: "pequeno"},
+            "游": {p: "yóu", t: "nadar/viajar"}, "泳": {p: "yǒng", t: "mergulhar"},
+            "足": {p: "zú", t: "pé"}, "中": {p: "zhōng", t: "meio"}, "午": {p: "wǔ", t: "meio-dia"},
+            "请": {p: "qǐng", t: "por favor/convidar"}, "假": {p: "jià", t: "férias/falso"},
+            "接": {p: "jiē", t: "receber/conectar"}, "专": {p: "zhuān", t: "especial/focado"}, "门": {p: "mén", t: "porta"},
+            "行": {p: "xíng", t: "andar/ok"}, "李": {p: "lǐ", t: "ameixa (bagagem)"},
+            "放": {p: "fàng", t: "soltar/colocar"}, "心": {p: "xīn", t: "coração/mente"},
+            "希": {p: "xī", t: "esperar"}, "望": {p: "wàng", t: "olhar/desejar"},
+            "不": {p: "bù", t: "não"}, "用": {p: "yòng", t: "usar"},
+            "镜": {p: "jìng", t: "espelho"}, "子": {p: "zi", t: "filho/sufixo"},
+            "搬": {p: "bān", t: "mover/mudar"}, "忙": {p: "máng", t: "ocupado"},
+            "非": {p: "fēi", t: "não/errado"}, "感": {p: "gǎn", t: "sentir"}, "谢": {p: "xiè", t: "agradecer"},
+            "刚": {p: "gāng", t: "firme/exato"}, "才": {p: "cái", t: "talento/só então"},
+            "重": {p: "chóng", t: "repetir (chóng) / pesado (zhòng)"}, "新": {p: "xīn", t: "novo"},
+            "地": {p: "dì", t: "terra/lugar"}, "方": {p: "fāng", t: "quadrado/lado"},
+            "检": {p: "jiǎn", t: "examinar"}, "查": {p: "chá", t: "verificar"},
+            "女": {p: "nǚ", t: "mulher"}, "儿": {p: "ér", t: "filho/sufixo"},
+            "差": {p: "chà", t: "faltar/ruim"}, "多": {p: "duō", t: "muitos"},
+            "班": {p: "bān", t: "classe/turno"}, "男": {p: "nán", t: "homem"},
+            "生": {p: "shēng", t: "estudante/nascer"}, "学": {p: "xué", t: "estudar"},
+            "老": {p: "lǎo", t: "velho"}, "师": {p: "shī", t: "mestre"},
+            "司": {p: "sī", t: "gerir/departamento"}, "路": {p: "lù", t: "caminho/rua"},
+            "自": {p: "zì", t: "próprio"}, "昨": {p: "zuó", t: "ontem"},
+            "关": {p: "guān", t: "fechar/relacionar"}, "锻": {p: "duàn", t: "forjar"}, "炼": {p: "liàn", t: "refinar"},
+            "身": {p: "shēn", t: "corpo"}, "体": {p: "tǐ", t: "forma"},
+            "跑": {p: "pǎo", t: "correr"}, "步": {p: "bù", t: "passo"},
+            "星": {p: "xīng", t: "estrela"}, "期": {p: "qī", t: "período"},
+            "适": {p: "shì", t: "adequar"}, "应": {p: "yìng", t: "responder"},
+            "气": {p: "qì", t: "ar/gás"}, "衣": {p: "yī", t: "roupa"}, "服": {p: "fu", t: "roupa/submeter"},
+            "告": {p: "gào", t: "informar"}, "诉": {p: "su", t: "dizer/reclamar"},
+            "问": {p: "wèn", t: "perguntar"}, "题": {p: "tí", t: "tópico"},
+            "爬": {p: "pá", t: "rastejar/escalar"}, "山": {p: "shān", t: "montanha"},
+            "洗": {p: "xǐ", t: "lavar"}, "澡": {p: "zǎo", t: "banho"},
+            "聚": {p: "jù", t: "reunir"}, "当": {p: "dāng", t: "agir como"}, "然": {p: "rán", t: "assim"},
+            "半": {p: "bàn", t: "metade"}, "国": {p: "guó", t: "país"}, "外": {p: "wài", t: "fora"},
+            "已": {p: "yǐ", t: "já"}, "家": {p: "jiā", t: "casa/família"},
+            "客": {p: "kè", t: "convidado"}, "晚": {p: "wǎn", t: "tarde/noite"},
+            "正": {p: "zhèng", t: "exato"}, "好": {p: "hǎo", t: "bom"},
+            "房": {p: "fáng", t: "casa/quarto"}, "名": {p: "míng", t: "nome"}, "字": {p: "zì", t: "caractere"},
+            "像": {p: "xiàng", t: "parecer"}, "环": {p: "huán", t: "anel/ambiente"}, "境": {p: "jìng", t: "fronteira/estado"},
+            "安": {p: "ān", t: "paz/seguro"}, "静": {p: "jìng", t: "calmo/silencioso"},
+            "结": {p: "jié", t: "amarrar"}, "婚": {p: "hūn", t: "casamento"},
+            "理": {p: "lǐ", t: "lógica/gerir"}, "觉": {p: "jué", t: "sentir"}, "得": {p: "de", t: "partícula"},
+            "答": {p: "dá", t: "responder"}, "般": {p: "bān", t: "tipo/classe"},
+            "奇": {p: "qí", t: "estranho/maravilha"}, "怪": {p: "guài", t: "estranho/culpar"},
+            "漂": {p: "piào", t: "bonito/flutuar"}, "亮": {p: "liàng", t: "brilhante"},
+            "干": {p: "gān", t: "seco"}, "净": {p: "jìng", t: "limpo"},
+            "邻": {p: "lín", t: "vizinho"}, "居": {p: "jū", t: "residir"},
+            "旁": {p: "páng", t: "lado"}, "边": {p: "biān", t: "borda/lado"},
+            "更": {p: "gèng", t: "mais/ainda"}, "爱": {p: "ài", t: "amor/gostar"}, "好": {p: "hào", t: "gostar (hào)"},
+            "处": {p: "chù", t: "lugar/ponto"}
+        };
+
+        // --- DATABASE OF QUESTIONS & INTROS WITH TRANSLATIONS (LIÇÃO 2) ---
+        const questionsData = [
+            // ================= PARTE 1 =================
+            {
+                id: 'intro1', type: 'intro', part: 1,
+                title: "第一部分",
+                titlePinyin: "Dì-yī bùfèn",
+                instructions: "第 1 到 5 题：判断对错。",
+                instructionsPinyin: "Dì 1 dào 5 tí: Pànduàn duìcuò.",
+                examples: [
+                    {
+                        audio: "例如：我想去办个信用卡，今天下午你有时间吗？陪我去一趟银行？",
+                        pinyin: "Lìrú: Wǒ xiǎng qù bàn ge xìnyòngkǎ, jīntiān xiàwǔ nǐ yǒu shíjiān ma? Péi wǒ qù yí tàng yínháng?",
+                        trans: "Exemplo: Eu quero fazer um cartão de crédito, você tem tempo hoje à tarde? Pode me acompanhar ao banco?",
+                        q: "★ 他打算下午去银行。",
+                        qPinyin: "★ Tā dǎsuàn xiàwǔ qù yínháng.",
+                        qTrans: "★ Ele planeja ir ao banco à tarde.",
+                        ans: "√"
+                    },
+                    {
+                        audio: "例如：现在我很少看电视，其中一个原因是，广告太多了，不管什么时间，也不管什么节目，只要你打开电视，总能看到那么多的广告，浪费我的时间。",
+                        pinyin: "Lìrú: Xiànzài wǒ hěn shǎo kàn diànshì, qízhōng yí ge yuányīn shì, guǎnggào tài duō le, bùguǎn shénme shíjiān, yě bùguǎn shénme jiémù, zhǐyào nǐ dǎkāi diànshì, zǒng néng kàndào nàme duō de guǎnggào, làngfèi wǒ de shíjiān.",
+                        trans: "Exemplo: Atualmente raramente assisto TV, uma das razões é que há anúncios demais, não importa o horário ou o programa, basta ligar a TV e você sempre verá tantos anúncios, desperdiçando meu tempo.",
+                        q: "★ 他喜欢看电视广告。",
+                        qPinyin: "★ Tā xǐhuan kàn diànshì guǎnggào.",
+                        qTrans: "★ Ele gosta de assistir anúncios de TV.",
+                        ans: "×"
+                    }
+                ]
+            },
+            {
+                id: 1, part: 1, type: "tf",
+                instructionChar: "第 1 到 5 题：判断对错。",
+                instructionPinyin: "Dì 1 dào 5 tí: Pànduàn duìcuò.",
+                instructionTrans: "Questões 1 a 5: Julgue se é verdadeiro ou falso.",
+                audioChar: "平时要主动给朋友打电话，别等到需要朋友帮助时才想到要和他们联系。要知道，能有一个真正的朋友，有一段真正的友谊，是多么不容易！",
+                audioPinyin: "Píngshí yào zhǔdòng gěi péngyou dǎ diànhuà, bié děngdào xūyào péngyou bāngzhù shí cái xiǎngdào yào hé tāmen liánxì. Yào zhīdào, néng yǒu yí ge zhēnzhèng de péngyou, yǒu yí duàn zhēnzhèng de yǒuyì, shì duōme bù róngyì!",
+                audioTrans: "Normalmente deve-se tomar a iniciativa de ligar para os amigos, não espere até precisar de ajuda para pensar em contatá-los. Saiba que ter um amigo verdadeiro e uma amizade real não é nada fácil!",
+                qChar: "★ 平时要多跟朋友联系。",
+                qPinyin: "★ Píngshí yào duō gēn péngyou liánxì.",
+                qTrans: "★ Normalmente deve-se manter mais contato com os amigos.",
+                options: ["√", "×"], optionsTrans: ["Verdadeiro", "Falso"], optionsPinyin: ["", ""],
+                correctAnswer: 0,
+                explanation: "O texto recomenda ligar para os amigos normalmente e ter iniciativa (平时要主动给朋友打电话), o que significa exatamente manter mais contato com os amigos."
+            },
+            {
+                id: 2, part: 1, type: "tf",
+                instructionChar: "第 1 到 5 题：判断对错。",
+                instructionPinyin: "Dì 1 dào 5 tí: Pànduàn duìcuò.",
+                instructionTrans: "Questões 1 a 5: Julgue se é verdadeiro ou falso.",
+                audioChar: "现在朋友之间经常发各种幽默短信，这给我们的生活带来一些快乐。但是如果同样的幽默短信你收到了三四次，相信你也笑不出来了。",
+                audioPinyin: "Xiànzài péngyou zhījiān jīngcháng fā gèzhǒng yōumò duǎnxìn, zhè gěi wǒmen de shēnghuó dàilái yìxiē kuàilè. Dànshì rúguǒ tóngyàng de yōumò duǎnxìn nǐ shōudào le sān sì cì, xiāngxìn nǐ yě xiào bù chūlái le.",
+                audioTrans: "Hoje em dia, amigos costumam enviar várias mensagens humorísticas, o que traz alegria às nossas vidas. Mas se você receber a mesma mensagem três ou quatro vezes, acredito que não conseguirá mais rir.",
+                qChar: "★ 发短信很麻烦。",
+                qPinyin: "★ Fā duǎnxìn hěn máfan.",
+                qTrans: "★ Enviar mensagens de texto é muito incômodo.",
+                options: ["√", "×"], optionsTrans: ["Verdadeiro", "Falso"], optionsPinyin: ["", ""],
+                correctAnswer: 1,
+                explanation: "O texto diz que enviar essas mensagens traz alegria (给我们的生活带来一些快乐), mas que as mensagens repetidas perdem a graça. Em nenhum momento diz que enviá-las é um incômodo (麻烦)."
+            },
+            {
+                id: 3, part: 1, type: "tf",
+                instructionChar: "第 1 到 5 题：判断对错。",
+                instructionPinyin: "Dì 1 dào 5 tí: Pànduàn duìcuò.",
+                instructionTrans: "Questões 1 a 5: Julgue se é verdadeiro ou falso.",
+                audioChar: "天天在一起的朋友，不一定是你真正的朋友。真正的朋友，是那些当你遇到困难时会努力帮助你的人。",
+                audioPinyin: "Tiāntiān zài yìqǐ de péngyou, bù yídìng shì nǐ zhēnzhèng de péngyou. Zhēnzhèng de péngyou, shì nàxiē dāng nǐ yùdào kùnnán shí huì nǔlì bāngzhù nǐ de rén.",
+                audioTrans: "Amigos que estão juntos todos os dias não são necessariamente seus amigos verdadeiros. Amigos verdadeiros são aqueles que se esforçarão para ajudá-lo quando você encontrar dificuldades.",
+                qChar: "★ 对朋友要热情。",
+                qPinyin: "★ Duì péngyou yào rèqíng.",
+                qTrans: "★ Deve-se ser entusiasta com os amigos.",
+                options: ["√", "×"], optionsTrans: ["Verdadeiro", "Falso"], optionsPinyin: ["", ""],
+                correctAnswer: 1,
+                explanation: "Embora ser caloroso/entusiasta seja bom, o trecho não fala sobre isso. O foco é definir quem são os verdadeiros amigos (aqueles que ajudam nas dificuldades)."
+            },
+            {
+                id: 4, part: 1, type: "tf",
+                instructionChar: "第 1 到 5 题：判断对错。",
+                instructionPinyin: "Dì 1 dào 5 tí: Pànduàn duìcuò.",
+                instructionTrans: "Questões 1 a 5: Julgue se é verdadeiro ou falso.",
+                audioChar: "幽默能帮助人们打开友谊的大门，因为与幽默的人聊天儿总是很快乐。",
+                audioPinyin: "Yōumò néng bāngzhù rénmen dǎkāi yǒuyì de dàmén, yīnwèi yǔ yōumò de rén liáotiānr zǒngshì hěn kuàilè.",
+                audioTrans: "O humor pode ajudar as pessoas a abrir as portas da amizade, porque conversar com pessoas bem-humoradas é sempre muito alegre.",
+                qChar: "★ 幽默的人容易交朋友。",
+                qPinyin: "★ Yōumò de rén róngyì jiāo péngyou.",
+                qTrans: "★ Pessoas bem-humoradas fazem amigos com facilidade.",
+                options: ["√", "×"], optionsTrans: ["Verdadeiro", "Falso"], optionsPinyin: ["", ""],
+                correctAnswer: 0,
+                explanation: "Correto. O texto afirma que o humor ajuda as pessoas a 'abrir a porta da amizade' (打开友谊的大门), facilitando fazer amizades."
+            },
+            {
+                id: 5, part: 1, type: "tf",
+                instructionChar: "第 1 到 5 题：判断对错。",
+                instructionPinyin: "Dì 1 dào 5 tí: Pànduàn duìcuò.",
+                instructionTrans: "Questões 1 a 5: Julgue se é verdadeiro ou falso.",
+                audioChar: "毕业是一件让人高兴的事，因为我们马上要开始新的生活。毕业也是一件让人难过的事，因为许多平时常在一起的朋友，以后见面的机会会变少。",
+                audioPinyin: "Bìyè shì yí jiàn ràng rén gāoxìng de shì, yīnwèi wǒmen mǎshàng yào kāishǐ xīn de shēnghuó. Bìyè yě shì yí jiàn ràng rén nánguò de shì, yīnwèi xǔduō píngshí cháng zài yìqǐ de péngyou, yǐhòu jiànmiàn de jīhuì huì biàn shǎo.",
+                audioTrans: "A formatura é algo que alegra as pessoas, pois logo iniciaremos uma nova vida. A formatura também é algo que entristece, pois muitos amigos que costumavam estar juntos terão menos chances de se ver no futuro.",
+                qChar: "★ 毕业让人又高兴又难过。",
+                qPinyin: "★ Bìyè ràng rén yòu gāoxìng yòu nánguò.",
+                qTrans: "★ A formatura deixa as pessoas felizes e tristes ao mesmo tempo.",
+                options: ["√", "×"], optionsTrans: ["Verdadeiro", "Falso"], optionsPinyin: ["", ""],
+                correctAnswer: 0,
+                explanation: "A afirmação está correta. O áudio descreve exatamente que a formatura é algo feliz (高兴的事) e ao mesmo tempo triste (难过的事)."
+            },
+
+            // ================= PARTE 2 =================
+            {
+                id: 'intro2', type: 'intro', part: 2,
+                title: "第二部分",
+                titlePinyin: "Dì-èr bùfèn",
+                instructions: "第 6 到 12 题：请选出正确答案。",
+                instructionsPinyin: "Dì 6 dào 12 tí: Qǐng xuǎnchū zhèngquè dā'àn.",
+                examples: [
+                    {
+                        audio: "例如：女：该加油了，去机场的路上有加油站吗？<br>男：有，你放心吧。",
+                        pinyin: "Lìrú: Nǚ: Gāi jiāyóu le, qù jīchǎng de lùshang yǒu jiāyóuzhàn ma?<br>Nán: Yǒu, nǐ fàngxīn ba.",
+                        trans: "Exemplo: Mulher: É preciso abastecer, há algum posto de gasolina no caminho para o aeroporto?<br>Homem: Sim, não se preocupe.",
+                        q: "问：男的主要是什么意思？",
+                        qPinyin: "Wèn: Nán de zhǔyào shì shénme yìsi?",
+                        qTrans: "Pergunta: O que o homem quer dizer principalmente?",
+                        ans: "D 有加油站 (Há um posto de gasolina)"
+                    }
+                ]
+            },
+            {
+                id: 6, part: 2, type: "mc",
+                instructionChar: "第 6 到 12 题：请选出正确答案。",
+                instructionPinyin: "Dì 6 dào 12 tí: Qǐng xuǎnchū zhèngquè dā'àn.",
+                instructionTrans: "Questões 6 a 12: Por favor, escolha a resposta correta.",
+                audioChar: "女：咱们就去楼下走走吧，别去逛街了。\n男：好，我同意。",
+                audioPinyin: "Nǚ: Zánmen jiù qù lóuxià zǒuzou ba, bié qù guàngjiē le.\nNán: Hǎo, wǒ tóngyì.",
+                audioTrans: "Mulher: Vamos apenas dar uma volta lá embaixo, não vamos fazer compras.\nHomem: Certo, eu concordo.",
+                qChar: "问：男的同意做什么？",
+                qPinyin: "Wèn: Nán de tóngyì zuò shénme?",
+                qTrans: "Pergunta: O que o homem concorda em fazer?",
+                options: ["逛街", "买礼物", "在附近走走", "去楼下买东西"], 
+                optionsPinyin: ["guàngjiē", "mǎi lǐwù", "zài fùjìn zǒuzou", "qù lóuxià mǎi dōngxi"],
+                optionsTrans: ["Fazer compras", "Comprar presentes", "Caminhar por perto", "Ir lá embaixo comprar coisas"],
+                correctAnswer: 2,
+                explanation: "A mulher sugeriu '去楼下走走' (dar uma caminhada lá embaixo) em vez de ir fazer compras. Ele concordou, logo ele aceitou caminhar pelas redondezas (在附近走走)."
+            },
+            {
+                id: 7, part: 2, type: "mc",
+                instructionChar: "第 6 到 12 题：请选出正确答案。",
+                instructionPinyin: "Dì 6 dào 12 tí: Qǐng xuǎnchū zhèngquè dā'àn.",
+                instructionTrans: "Questões 6 a 12: Por favor, escolha a resposta correta.",
+                audioChar: "女：别送了，你回去吧。\n男：好，下了飞机给我发个短信。",
+                audioPinyin: "Nǚ: Bié sòng le, nǐ huíqù ba.\nNán: Hǎo, xià le fēijī gěi wǒ fā gè duǎnxìn.",
+                audioTrans: "Mulher: Não precisa me acompanhar mais, pode voltar.\nHomem: Ok, me envie uma mensagem quando descer do avião.",
+                qChar: "问：他们最可能在哪儿？",
+                qPinyin: "Wèn: Tāmen zuì kěnéng zài nǎr?",
+                qTrans: "Pergunta: Onde eles provavelmente estão?",
+                options: ["机场", "医院", "火车站", "图书馆"], 
+                optionsPinyin: ["jīchǎng", "yīyuàn", "huǒchēzhàn", "túshūguǎn"],
+                optionsTrans: ["Aeroporto", "Hospital", "Estação de trem", "Biblioteca"],
+                correctAnswer: 0,
+                explanation: "O homem fala '下了飞机' (quando descer do avião), indicando que estão se despedindo no aeroporto (机场)."
+            },
+            {
+                id: 8, part: 2, type: "mc",
+                instructionChar: "第 6 到 12 题：请选出正确答案。",
+                instructionPinyin: "Dì 6 dào 12 tí: Qǐng xuǎnchū zhèngquè dā'àn.",
+                instructionTrans: "Questões 6 a 12: Por favor, escolha a resposta correta.",
+                audioChar: "男：喂，你在哪儿呢？怎么这么吵？\n女：我现在在火车站，你说话我听不太清楚，过会儿我再跟你联系吧。",
+                audioPinyin: "Nán: Wèi, nǐ zài nǎr ne? Zěnme zhème chǎo?\nNǚ: Wǒ xiànzài zài huǒchēzhàn, nǐ shuōhuà wǒ tīng bú tài qīngchu, guò huìr wǒ zài gēn nǐ liánxì ba.",
+                audioTrans: "Homem: Alô, onde você está? Por que está tanto barulho?\nMulher: Estou na estação de trem agora, não consigo te ouvir claramente, entrarei em contato com você daqui a pouco.",
+                qChar: "问：女的现在在哪儿？",
+                qPinyin: "Wèn: Nǚ de xiànzài zài nǎr?",
+                qTrans: "Pergunta: Onde a mulher está agora?",
+                options: ["火车上", "火车站", "超市", "出租车上"], 
+                optionsPinyin: ["huǒchē shang", "huǒchēzhàn", "chāoshì", "chūzūchē shang"],
+                optionsTrans: ["No trem", "Estação de trem", "Supermercado", "No táxi"],
+                correctAnswer: 1,
+                explanation: "A mulher diz explicitamente '我现在在火车站' (estou na estação de trem agora)."
+            },
+            {
+                id: 9, part: 2, type: "mc",
+                instructionChar: "第 6 到 12 题：请选出正确答案。",
+                instructionPinyin: "Dì 6 dào 12 tí: Qǐng xuǎnchū zhèngquè dā'àn.",
+                instructionTrans: "Questões 6 a 12: Por favor, escolha a resposta correta.",
+                audioChar: "女：你篮球打得真好！你平时经常练习吗？\n男：是的，我每个周末都会和朋友们来打球，每次打两个小时。",
+                audioPinyin: "Nǚ: Nǐ lánqiú dǎ de zhēn hǎo! Nǐ píngshí jīngcháng liànxí ma?\nNán: Shì de, wǒ měi gè zhōumò dōu huì hé péngyoumen lái dǎqiú, měi cì dǎ liǎng gè xiǎoshí.",
+                audioTrans: "Mulher: Você joga basquete muito bem! Você costuma praticar com frequência?\nHomem: Sim, todo fim de semana venho jogar com meus amigos, duas horas por vez.",
+                qChar: "问：关于男的，可以知道什么？",
+                qPinyin: "Wèn: Guānyú nán de, kěyǐ zhīdào shénme?",
+                qTrans: "Pergunta: Sobre o homem, o que se pode saber?",
+                options: ["爱游泳", "喜欢踢足球", "喜欢打电话", "每周都打球"], 
+                optionsPinyin: ["ài yóuyǒng", "xǐhuan tī zúqiú", "xǐhuan dǎ diànhuà", "měi zhōu dōu dǎqiú"],
+                optionsTrans: ["Gosta de nadar", "Gosta de jogar futebol", "Gosta de telefonar", "Joga bola toda semana"],
+                correctAnswer: 3,
+                explanation: "O homem confirma que joga todo fim de semana ('每个周末都会...打球'), o que significa que ele joga bola todas as semanas (每周都打球)."
+            },
+            {
+                id: 10, part: 2, type: "mc",
+                instructionChar: "第 6 到 12 题：请选出正确答案。",
+                instructionPinyin: "Dì 6 dào 12 tí: Qǐng xuǎnchū zhèngquè dā'àn.",
+                instructionTrans: "Questões 6 a 12: Por favor, escolha a resposta correta.",
+                audioChar: "女：喂，你中午几点到？我请个假去机场接你。\n男：不用专门来接我，我行李很少，你放心吧，家里见。",
+                audioPinyin: "Nǚ: Wèi, nǐ zhōngwǔ jǐ diǎn dào? Wǒ qǐng gè jià qù jīchǎng jiē nǐ.\nNán: Bú yòng zhuānmén lái jiē wǒ, wǒ xíngli hěn shǎo, nǐ fàngxīn ba, jiālǐ jiàn.",
+                audioTrans: "Mulher: Alô, a que horas você chega ao meio-dia? Vou pedir folga para ir te buscar no aeroporto.\nHomem: Não precisa vir me buscar especialmente, tenho pouca bagagem, não se preocupe, nos vemos em casa.",
+                qChar: "问：男的是什么意思？",
+                qPinyin: "Wèn: Nán de shì shénme yìsi?",
+                qTrans: "Pergunta: O que o homem quer dizer?",
+                options: ["希望接他", "希望送他", "不用接他", "不用送他"], 
+                optionsPinyin: ["xīwàng jiē tā", "xīwàng sòng tā", "bú yòng jiē tā", "bú yòng sòng tā"],
+                optionsTrans: ["Quer que o busquem", "Quer que o levem", "Não precisa buscá-lo", "Não precisa levá-lo"],
+                correctAnswer: 2,
+                explanation: "O homem recusa gentilmente dizendo '不用专门来接我' (não precisa vir me buscar especialmente)."
+            },
+            {
+                id: 11, part: 2, type: "mc",
+                instructionChar: "第 6 到 12 题：请选出正确答案。",
+                instructionPinyin: "Dì 6 dào 12 tí: Qǐng xuǎnchū zhèngquè dā'àn.",
+                instructionTrans: "Questões 6 a 12: Por favor, escolha a resposta correta.",
+                audioChar: "男：那镜子太重了，还是我来搬吧。\n女：麻烦你了，还得请你帮忙。",
+                audioPinyin: "Nán: Nà jìngzi tài zhòng le, háishì wǒ lái bān ba.\nNǚ: Máfan nǐ le, hái děi qǐng nǐ bāngmáng.",
+                audioTrans: "Homem: Aquele espelho é muito pesado, deixa que eu o carrego.\nMulher: Desculpe o incômodo, terei que pedir sua ajuda.",
+                qChar: "问：女的是什么意思？",
+                qPinyin: "Wèn: Nǚ de shì shénme yìsi?",
+                qTrans: "Pergunta: O que a mulher quer dizer?",
+                options: ["非常感谢", "不用帮忙", "不搬了", "太麻烦"], 
+                optionsPinyin: ["fēicháng gǎnxiè", "bú yòng bāngmáng", "bù bān le", "tài máfan"],
+                optionsTrans: ["Muito grata", "Não precisa de ajuda", "Não vai mais carregar", "É muito incômodo"],
+                correctAnswer: 0,
+                explanation: "Ao dizer '麻烦你了' (que trabalho para você/desculpe o incômodo), ela está aceitando e agradecendo muito a ajuda do homem."
+            },
+            {
+                id: 12, part: 2, type: "mc",
+                instructionChar: "第 6 到 12 题：请选出正确答案。",
+                instructionPinyin: "Dì 6 dào 12 tí: Qǐng xuǎnchū zhèngquè dā'àn.",
+                instructionTrans: "Questões 6 a 12: Por favor, escolha a resposta correta.",
+                audioChar: "男：我刚才重新看了一下，这个地方是错的，你再检查一下。\n女：啊，对不起，那我再检查检查。",
+                audioPinyin: "Nán: Wǒ gāngcái chóngxīn kàn le yí xià, zhège dìfang shì cuò de, nǐ zài jiǎnchá yí xià.\nNǚ: Ā, duìbùqǐ, nà wǒ zài jiǎnchá jiǎnchá.",
+                audioTrans: "Homem: Eu dei outra olhada agora pouco, este lugar está errado, verifique novamente.\nMulher: Ah, desculpe, então vou verificar novamente.",
+                qChar: "问：关于女的，可以知道什么？",
+                qPinyin: "Wèn: Guānyú nǚ de, kěyǐ zhīdào shénme?",
+                qTrans: "Pergunta: Sobre a mulher, o que se pode saber?",
+                options: ["都写对了", "检查好了", "写错了", "没写完"], 
+                optionsPinyin: ["dōu xiě duì le", "jiǎnchá hǎo le", "xiě cuò le", "méi xiě wán"],
+                optionsTrans: ["Escreveu tudo certo", "Já verificou", "Escreveu errado", "Não terminou de escrever"],
+                correctAnswer: 2,
+                explanation: "O homem diz que há um erro ('这个地方是错的'), e ela pede desculpas e diz que vai checar. Conclui-se que ela escreveu errado (写错了)."
+            },
+
+            // ================= PARTE 3 =================
+            {
+                id: 'intro3', type: 'intro', part: 3,
+                title: "第三部分",
+                titlePinyin: "Dì-sān bùfèn",
+                instructions: "第 13 到 22 题：请选出正确答案。",
+                instructionsPinyin: "Dì 13 dào 22 tí: Qǐng xuǎnchū zhèngquè dā'àn.",
+                examples: [
+                    {
+                        audio: "例如：男：把这个材料复印 5 份，一会儿拿到会议室发给大家。<br>女：好的。会议是下午三点吗？<br>男：改了。三点半，推迟了半个小时。<br>女：好，602 会议室没变吧？<br>男：对，没变。",
+                        pinyin: "Lìrú: Nán: Bǎ zhège cáiliào fùyìn 5 fèn, yí huìr nádào huìyìshì fā gěi dàjiā.<br>Nǚ: Hǎo de. Huìyì shì xiàwǔ sān diǎn ma?<br>Nán: Gǎi le. Sān diǎn bàn, tuīchí le bàn gè xiǎoshí.<br>Nǚ: Hǎo, 602 huìyìshì méi biàn ba?<br>Nán: Duì, méi biàn.",
+                        trans: "Exemplo: Homem: Tire 5 cópias deste material e leve-as para a sala de reuniões daqui a pouco para distribuir a todos.<br>Mulher: Ok. A reunião é às três da tarde?<br>Homem: Mudou. Às três e meia, foi adiada em meia hora.<br>Mulher: Certo, a sala de reuniões 602 não mudou, certo?<br>Homem: Sim, não mudou.",
+                        q: "问：会议几点开始？",
+                        qPinyin: "Wèn: Huìyì jǐ diǎn kāishǐ?",
+                        qTrans: "Pergunta: A que horas começa a reunião?",
+                        ans: "C 15:30 (Três e meia)"
+                    }
+                ]
+            },
+            {
+                id: 13, part: 3, type: "mc",
+                instructionChar: "第 13 到 22 题：请选出正确答案。",
+                instructionPinyin: "Dì 13 dào 22 tí: Qǐng xuǎnchū zhèngquè dā'àn.",
+                instructionTrans: "Questões 13 a 22: Por favor, escolha a resposta correta.",
+                audioChar: "女：你女儿毕业了吧？\n男：是啊，毕业差不多两年了。\n女：现在在哪儿上班呢？\n男：在我们家附近的一个医院，当医生。",
+                audioPinyin: "Nǚ: Nǐ nǚ'ér bìyè le ba?\nNán: Shì a, bìyè chàbuduō liǎng nián le.\nNǚ: Xiànzài zài nǎr shàngbān ne?\nNán: Zài wǒmen jiā fùjìn de yí gè yīyuàn, dāng yīshēng.",
+                audioTrans: "Mulher: Sua filha já se formou?\nHomem: Sim, já faz quase dois anos que se formou.\nMulher: Onde ela está trabalhando agora?\nHomem: Em um hospital perto da nossa casa, como médica.",
+                qChar: "问：男的的女儿是做什么的？",
+                qPinyin: "Wèn: Nán de de nǚ'ér shì zuò shénme de?",
+                qTrans: "Pergunta: O que a filha do homem faz?",
+                options: ["学生", "医生", "老师", "司机"], 
+                optionsPinyin: ["xuéshēng", "yīshēng", "lǎoshī", "sījī"],
+                optionsTrans: ["Estudante", "Médica", "Professora", "Motorista"],
+                correctAnswer: 1,
+                explanation: "O homem conta que a filha trabalha em um hospital perto de casa '当医生' (como médica)."
+            },
+            {
+                id: 14, part: 3, type: "mc",
+                instructionChar: "第 13 到 22 题：请选出正确答案。",
+                instructionPinyin: "Dì 13 dào 22 tí: Qǐng xuǎnchū zhèngquè dā'àn.",
+                instructionTrans: "Questões 13 a 22: Por favor, escolha a resposta correta.",
+                audioChar: "男：今天我们要走路去图书馆了。\n女：怎么了？你的自行车呢？坏了？\n男：不是，昨天被一个朋友借走了。\n女：没关系，那我们就走过去吧，就当锻炼身体了。",
+                audioPinyin: "Nán: Jīntiān wǒmen yào zǒulù qù túshūguǎn le.\nNǚ: Zěnme le? Nǐ de zìxíngchē ne? Huài le?\nNán: Bú shì, zuótiān bèi yí gè péngyou jiè zǒu le.\nNǚ: Méi guānxi, nà wǒmen jiù zǒu guòqù ba, jiù dāng duànliàn shēntǐ le.",
+                audioTrans: "Homem: Hoje teremos que ir a pé para a biblioteca.\nMulher: O que houve? E sua bicicleta? Quebrou?\nHomem: Não, um amigo pegou emprestado ontem.\nMulher: Sem problemas, então vamos caminhando, serve como exercício físico.",
+                qChar: "问：他们怎么去图书馆？",
+                qPinyin: "Wèn: Tāmen zěnme qù túshūguǎn?",
+                qTrans: "Pergunta: Como eles vão para a biblioteca?",
+                options: ["骑车", "坐车", "跑步", "走路"], 
+                optionsPinyin: ["qíchē", "zuòchē", "pǎobù", "zǒulù"],
+                optionsTrans: ["Ir de bicicleta", "Ir de carro/ônibus", "Correr", "Caminhar/Ir a pé"],
+                correctAnswer: 3,
+                explanation: "O homem avisa que a bicicleta foi emprestada e diz '我们要走路去图书馆了' (teremos que ir a pé). A mulher também concorda em ir andando (走过去)."
+            },
+            {
+                id: 15, part: 3, type: "mc",
+                instructionChar: "第 13 到 22 题：请选出正确答案。",
+                instructionPinyin: "Dì 13 dào 22 tí: Qǐng xuǎnchū zhèngquè dā'àn.",
+                instructionTrans: "Questões 13 a 22: Por favor, escolha a resposta correta.",
+                audioChar: "女：来这儿一个多星期了，还适应吗？\n男：还行，就是天气特别冷，每天多穿些衣服就好了。\n女：那就好。以后有什么问题就告诉我。\n男：好的，麻烦您了。",
+                audioPinyin: "Nǚ: Lái zhèr yí gè duō xīngqī le, hái shìyìng ma?\nNán: Hái xíng, jiùshì tiānqì tèbié lěng, měitiān duō chuān xiē yīfu jiù hǎo le.\nNǚ: Nà jiù hǎo. Yǐhòu yǒu shénme wèntí jiù gàosu wǒ.\nNán: Hǎo de, máfan nín le.",
+                audioTrans: "Mulher: Você está aqui há mais de uma semana, já se adaptou?\nHomem: Mais ou menos, é que o tempo está muito frio, basta usar mais roupas todos os dias e fica tudo bem.\nMulher: Que bom então. Se tiver algum problema no futuro, me avise.\nHomem: Tudo bem, desculpe o incômodo.",
+                qChar: "问：男的觉得这儿怎么样？",
+                qPinyin: "Wèn: Nán de juéde zhèr zěnmeyàng?",
+                qTrans: "Pergunta: O que o homem acha daqui?",
+                options: ["很麻烦", "有问题", "天气冷", "衣服多"], 
+                optionsPinyin: ["hěn máfan", "yǒu wèntí", "tiānqì lěng", "yīfu duō"],
+                optionsTrans: ["Muito problemático", "Há problemas", "O tempo está frio", "Muitas roupas"],
+                correctAnswer: 2,
+                explanation: "A impressão do homem sobre o lugar é que ele já se adaptou, mas o 'tempo é especialmente frio' (天气特别冷)."
+            },
+            {
+                id: 16, part: 3, type: "mc",
+                instructionChar: "第 13 到 22 题：请选出正确答案。",
+                instructionPinyin: "Dì 13 dào 22 tí: Qǐng xuǎnchū zhèngquè dā'àn.",
+                instructionTrans: "Questões 13 a 22: Por favor, escolha a resposta correta.",
+                audioChar: "女：你好，请问小王在家吗？\n男：他不在家，游泳去了。\n女：他什么时候回来？\n男：一会儿就回来了。\n女：好的，那我过一会儿再联系他吧。麻烦你了，再见。",
+                audioPinyin: "Nǚ: Nǐhǎo, qǐngwèn xiǎo wáng zài jiā ma?\nNán: Tā búzài jiā, yóuyǒng qù le.\nNǚ: Tā shénme shíhou huílái?\nNán: Yí huìr jiù huílái le.\nNǚ: Hǎo de, nà wǒ guò yí huìr zài liánxì tā ba. Máfan nǐ le, zàijiàn.",
+                audioTrans: "Mulher: Olá, por favor, o Pequeno Wang está em casa?\nHomem: Ele não está em casa, foi nadar.\nMulher: Quando ele volta?\nHomem: Ele volta daqui a pouco.\nMulher: Tudo bem, então entrarei em contato com ele mais tarde. Desculpe o incômodo, tchau.",
+                qChar: "问：小王做什么去了？",
+                qPinyin: "Wèn: Xiǎo wáng zuò shénme qù le?",
+                qTrans: "Pergunta: O que o Pequeno Wang foi fazer?",
+                options: ["爬山", "逛街", "洗澡", "游泳"], 
+                optionsPinyin: ["páshān", "guàngjiē", "xǐzǎo", "yóuyǒng"],
+                optionsTrans: ["Escalar montanha", "Fazer compras", "Tomar banho", "Nadar"],
+                correctAnswer: 3,
+                explanation: "O homem afirma claramente que ele '游泳去了' (foi nadar)."
+            },
+            {
+                id: 17, part: 3, type: "mc",
+                instructionChar: "第 13 到 22 题：请选出正确答案。",
+                instructionPinyin: "Dì 13 dào 22 tí: Qǐng xuǎnchū zhèngquè dā'àn.",
+                instructionTrans: "Questões 13 a 22: Por favor, escolha a resposta correta.",
+                audioChar: "女：后天同学聚会，你能来吗？\n男：当然了。你联系得怎么样了？能来多少人？\n女：差不多一半吧，李进还专门从国外回来了呢。\n男：是吗？毕业已经十年了，真想大家啊。",
+                audioPinyin: "Nǚ: Hòutiān tóngxué jùhuì, nǐ néng lái ma?\nNán: Dāngrán le. Nǐ liánxì de zěnmeyàng le? Néng lái duōshǎo rén?\nNǚ: Chàbuduō yíbàn ba, Lǐ Jìn hái zhuānmén cóng guówài huílái le ne.\nNán: Shì ma? Bìyè yǐjīng shí nián le, zhēn xiǎng dàjiā a.",
+                audioTrans: "Mulher: Depois de amanhã haverá o encontro de colegas, você pode vir?\nHomem: Com certeza. Como estão os contatos? Quantas pessoas virão?\nMulher: Quase metade, e o Li Jin até voltou do exterior especialmente para isso.\nHomem: É mesmo? Já faz dez anos que nos formamos, sinto muita falta de todos.",
+                qChar: "问：他们最可能是什么关系？",
+                qPinyin: "Wèn: Tāmen zuì kěnéng shì shénme guānxi?",
+                qTrans: "Pergunta: Qual é a relação mais provável entre eles?",
+                options: ["同学", "邻居", "师生", "男女朋友"], 
+                optionsPinyin: ["tóngxué", "línjū", "shīshēng", "nánnǚ péngyou"],
+                optionsTrans: ["Colegas de classe", "Vizinhos", "Professor e aluno", "Namorados"],
+                correctAnswer: 0,
+                explanation: "A mulher diz '同学聚会' (encontro de colegas da escola) e o homem comenta que já faz 10 anos que se formaram ('毕业已经十年了'), confirmando que são colegas (同学)."
+            },
+            {
+                id: 18, part: 3, type: "mc",
+                instructionChar: "第 13 到 22 题：请选出正确答案。",
+                instructionPinyin: "Dì 13 dào 22 tí: Qǐng xuǎnchū zhèngquè dā'àn.",
+                instructionTrans: "Questões 13 a 22: Por favor, escolha a resposta correta.",
+                audioChar: "男：今天是小王请客？他有什么高兴事啊？\n女：他搬新家了，晚上请老同学们去家里吃饭，正好看看他的新房子。\n男：是吗？他在哪儿买的房子？\n女：他那儿的名字好像是“城市花园”，环境很好，很安静。",
+                audioPinyin: "Nán: Jīntiān shì Xiǎo Wáng qǐngkè? Tā yǒu shénme gāoxìng shì a?\nNǚ: Tā bān xīnjiā le, wǎnshang qǐng lǎo tóngxuémen qù jiālǐ chīfàn, zhènghǎo kànkan tā de xīn fángzi.\nNán: Shì ma? Tā zài nǎr mǎi de fángzi?\nNǚ: Tā nàr de míngzi hǎoxiàng shì “Chéngshì huāyuán”, huánjìng hěn hǎo, hěn ānjìng.",
+                audioTrans: "Homem: O Pequeno Wang vai pagar a conta hoje? Que notícia boa ele tem?\nMulher: Ele se mudou para uma casa nova, convidou os velhos colegas para jantar na casa dele à noite, para vermos sua casa nova.\nHomem: Sério? Onde ele comprou a casa?\nMulher: O nome do lugar parece ser 'Jardim da Cidade', o ambiente é muito bom e silencioso.",
+                qChar: "问：小王为什么请客？",
+                qPinyin: "Wèn: Xiǎo Wáng wèishénme qǐngkè?",
+                qTrans: "Pergunta: Por que o Pequeno Wang está convidando/pagando a conta?",
+                options: ["结婚了", "毕业了", "买新房子了", "当经理了"], 
+                optionsPinyin: ["jiéhūn le", "bìyè le", "mǎi xīn fángzi le", "dāng jīnglǐ le"],
+                optionsTrans: ["Casou-se", "Formou-se", "Comprou uma casa nova", "Tornou-se gerente"],
+                correctAnswer: 2,
+                explanation: "A mulher explica que ele está convidando todos porque ele se mudou para uma casa nova ('搬新家了') que acabou de comprar."
+            },
+            {
+                id: 19, part: 3, type: "mc",
+                instructionChar: "第 19 到 20 题是根据下面一段话：",
+                instructionPinyin: "Dì 19 dào 20 tí shì gēnjù xiàmiàn yí duàn huà:",
+                instructionTrans: "As questões 19 a 20 são baseadas no seguinte trecho:",
+                audioChar: "一天，小张和女朋友一起去爬山。他们爬了三个小时，女朋友累坏了。这时小张说：“快看下面哪，多美啊！”女朋友回答：“下面那么美，我们为什么要花三个小时爬到上面来呢？”",
+                audioPinyin: "Yì tiān, Xiǎo Zhāng hé nǚpéngyou yìqǐ qù páshān. Tāmen pá le sān gè xiǎoshí, nǚpéngyou lèi huài le. Zhè shí Xiǎo Zhāng shuō: “Kuài kàn xiàmiàn na, duō měi a!” Nǚpéngyou huídá: “Xiàmiàn nàme měi, wǒmen wèi shénme yào huā sān gè xiǎoshí pá dào shàngmiàn lái ne?”",
+                audioTrans: "Um dia, o Pequeno Zhang e sua namorada foram escalar uma montanha juntos. Eles escalaram por três horas e a namorada estava exausta. O Pequeno Zhang disse: 'Olhe lá embaixo, que lindo!'. A namorada respondeu: 'Se lá embaixo é tão lindo, por que gastamos três horas subindo até aqui?'.",
+                qChar: "19．山下面怎么样？",
+                qPinyin: "19. Shān xiàmiàn zěnmeyàng?",
+                qTrans: "19. Como é a vista da parte de baixo da montanha?",
+                options: ["很一般", "很奇怪", "很漂亮", "不好看"], 
+                optionsPinyin: ["hěn yībān", "hěn qíguài", "hěn piàoliang", "bù hǎokàn"],
+                optionsTrans: ["Bem comum", "Bem estranha", "Muito bonita", "Feia"],
+                correctAnswer: 2,
+                explanation: "Tanto Zhang quanto sua namorada mencionam quão linda/bela (美) é a visão lá de baixo, o que significa que é muito bonita (很漂亮)."
+            },
+            {
+                id: 20, part: 3, type: "mc",
+                instructionChar: "第 19 到 20 题是根据下面一段话：",
+                instructionPinyin: "Dì 19 dào 20 tí shì gēnjù xiàmiàn yí duàn huà:",
+                instructionTrans: "As questões 19 a 20 são baseadas no seguinte trecho:",
+                audioChar: "一天，小张和女朋友一起去爬山。他们爬了三个小时，女朋友累坏了。这时小张说：“快看下面哪，多美啊！”女朋友回答：“下面那么美，我们为什么要花三个小时爬到上面来呢？”",
+                audioPinyin: "Yì tiān, Xiǎo Zhāng hé nǚpéngyou yìqǐ qù páshān. Tāmen pá le sān gè xiǎoshí, nǚpéngyou lèi huài le. Zhè shí Xiǎo Zhāng shuō: “Kuài kàn xiàmiàn na, duō měi a!” Nǚpéngyou huídá: “Xiàmiàn nàme měi, wǒmen wèi shénme yào huā sān gè xiǎoshí pá dào shàngmiàn lái ne?”",
+                audioTrans: "Um dia, o Pequeno Zhang e sua namorada foram escalar uma montanha juntos. Eles escalaram por três horas e a namorada estava exausta. O Pequeno Zhang disse: 'Olhe lá embaixo, que lindo!'. A namorada respondeu: 'Se lá embaixo é tão lindo, por que gastamos três horas subindo até aqui?'.",
+                qChar: "20．关于小张的女朋友，可以知道什么？",
+                qPinyin: "20. Guānyú Xiǎo Zhāng de nǚpéngyou, kěyǐ zhīdào shénme?",
+                qTrans: "20. O que se pode saber sobre a namorada do Pequeno Zhang?",
+                options: ["累坏了", "很瘦", "爱干净", "爱运动"], 
+                optionsPinyin: ["lèi huài le", "hěn shòu", "ài gānjìng", "ài yùndòng"],
+                optionsTrans: ["Está exausta", "É muito magra", "Gosta de limpeza", "Gosta de esportes"],
+                correctAnswer: 0,
+                explanation: "O texto afirma explicitamente que após subir por três horas, '女朋友累坏了' (a namorada estava exausta/muito cansada)."
+            },
+            {
+                id: 21, part: 3, type: "mc",
+                instructionChar: "第 21 到 22 题是根据下面一段话：",
+                instructionPinyin: "Dì 21 dào 22 tí shì gēnjù xiàmiàn yí duàn huà:",
+                instructionTrans: "As questões 21 a 22 são baseadas no seguinte trecho:",
+                audioChar: "在城市，一回家就把门一关，从不和邻居聊天儿，住了几年还不知道邻居姓什么。其实，邻居应该成为住在旁边的好朋友，大家有事多联系，互相多帮助，这样生活会更好。",
+                audioPinyin: "Zài chéngshì, yì huíjiā jiù bǎ mén yì guān, cóngbù hé línjū liáotiānr, zhù le jǐ nián hái bù zhīdào línjū xìng shénme. Qíshí, línjū yīnggāi chéngwéi zhù zài pángbiān de hǎo péngyou, dàjiā yǒushì duō liánxì, hùxiāng duō bāngzhù, zhèyàng shēnghuó huì gènghǎo.",
+                audioTrans: "Nas cidades, as pessoas fecham a porta assim que chegam em casa e nunca conversam com os vizinhos; após morar por anos, ainda não sabem o sobrenome do vizinho. Na verdade, os vizinhos deveriam ser bons amigos que vivem ao lado, mantendo contato quando houver algo e ajudando-se mutuamente, assim a vida seria melhor.",
+                qChar: "21．城市中很多邻居间的关系怎么样？",
+                qPinyin: "21. Chéngshì zhōng hěnduō línjū jiān de guānxi zěnmeyàng?",
+                qTrans: "21. Como é a relação entre muitos vizinhos nas cidades?",
+                options: ["很好", "经常聊天儿", "不联系", "像一家人一样"], 
+                optionsPinyin: ["hěn hǎo", "jīngcháng liáotiānr", "bù liánxì", "xiàng yì jiārén yíyàng"],
+                optionsTrans: ["Muito boa", "Conversam frequentemente", "Não mantêm contato", "Como se fossem uma família"],
+                correctAnswer: 2,
+                explanation: "O texto afirma que nas cidades as pessoas nunca conversam (从不...聊天儿) e não sabem nem o nome uns dos outros, indicando que não mantêm nenhum contato (不联系)."
+            },
+            {
+                id: 22, part: 3, type: "mc",
+                instructionChar: "第 21 到 22 题是根据下面一段话：",
+                instructionPinyin: "Dì 21 dào 22 tí shì gēnjù xiàmiàn yí duàn huà:",
+                instructionTrans: "As questões 21 a 22 são baseadas no seguinte trecho:",
+                audioChar: "在城市，一回家就把门一关，从不和邻居聊天儿，住了几年还不知道邻居姓什么。其实，邻居应该成为住在旁边的好朋友，大家有事多联系，互相多帮助，这样生活会更好。",
+                audioPinyin: "Zài chéngshì, yì huíjiā jiù bǎ mén yì guān, cóngbù hé línjū liáotiānr, zhù le jǐ nián hái bù zhīdào línjū xìng shénme. Qíshí, línjū yīnggāi chéngwéi zhù zài pángbiān de hǎo péngyou, dàjiā yǒushì duō liánxì, hùxiāng duō bāngzhù, zhèyàng shēnghuó huì gènghǎo.",
+                audioTrans: "Nas cidades, as pessoas fecham a porta assim que chegam em casa e nunca conversam com os vizinhos; após morar por anos, ainda não sabem o sobrenome do vizinho. Na verdade, os vizinhos deveriam ser bons amigos que vivem ao lado, mantendo contato quando houver algo e ajudando-se mutuamente, assim a vida seria melhor.",
+                qChar: "22．这段话主要谈什么？",
+                qPinyin: "22. Zhè duàn huà zhǔyào tán shénme?",
+                qTrans: "22. Sobre o que este parágrafo trata principalmente?",
+                options: ["邻居的爱好", "和邻居的关系", "交朋友的好处", "城市里的生活"], 
+                optionsPinyin: ["línjū de àihào", "hé línjū de guānxi", "jiāo péngyou de hǎochù", "chéngshì lǐ de shēnghuó"],
+                optionsTrans: ["Os passatempos dos vizinhos", "A relação com os vizinhos", "As vantagens de fazer amigos", "A vida na cidade"],
+                correctAnswer: 1,
+                explanation: "O foco inteiro da passagem é o isolamento dos vizinhos nas cidades e como eles deveriam se portar como amigos, ou seja, o tema principal é a relação com os vizinhos (和邻居的关系)."
+            }
+        ];
+
+        // --- APP STATE ---
+        let currentIndex = 0;
+        let userAnswers = new Array(questionsData.length).fill(null);
+        let checkedAnswers = new Array(questionsData.length).fill(false);
+
+        // --- DOM ELEMENTS ---
+        const ui = {
+            progress: document.getElementById('progress-text'),
+            part: document.getElementById('part-text'),
+            titleMain: document.getElementById('title-main'),
+            titleSub: document.getElementById('title-sub'),
+            introScreen: document.getElementById('intro-screen'),
+            introTitle: document.getElementById('intro-title-text'),
+            introTitlePy: document.getElementById('intro-title-pinyin'),
+            introInstructions: document.getElementById('intro-instructions-text'),
+            introInstructionsPy: document.getElementById('intro-instructions-pinyin'),
+            introExamples: document.getElementById('intro-examples-area'),
+            btnStartPart: document.getElementById('btn-start-part'),
+            questionScreen: document.getElementById('question-screen'),
+            instBlock: document.getElementById('instruction-block'),
+            instChars: document.getElementById('instruction-chars'),
+            instPinyin: document.getElementById('instruction-pinyin'),
+            instTrans: document.getElementById('instruction-trans'),
+            scriptBlock: document.getElementById('script-block'),
+            scriptChars: document.getElementById('script-chars'),
+            scriptPinyin: document.getElementById('script-pinyin'),
+            scriptTrans: document.getElementById('script-trans'),
+            qChars: document.getElementById('question-chars'),
+            qPinyin: document.getElementById('question-pinyin'),
+            qTrans: document.getElementById('question-trans'),
+            optionsArea: document.getElementById('options-area'),
+            expDisplay: document.getElementById('explanation-display'),
+            navigationBar: document.getElementById('navigation-bar'),
+            btnPrev: document.getElementById('btn-prev'),
+            btnNext: document.getElementById('btn-next'),
+            btnPrevPart: document.getElementById('btn-prev-part'),
+            btnNextPart: document.getElementById('btn-next-part'),
+            btnTglScript: document.getElementById('btn-toggle-script'),
+            btnCheck: document.getElementById('btn-check-answer'),
+            btnExp: document.getElementById('btn-show-exp'),
+            resultsScreen: document.getElementById('results-screen'),
+            resultsScore: document.getElementById('results-score-text'),
+            resultsPercentage: document.getElementById('results-percentage'),
+            resultsList: document.getElementById('results-list'),
+            tooltip: document.getElementById('tooltip'),
+            ttPinyin: document.getElementById('tt-pinyin-text'),
+            ttTrans: document.getElementById('tt-trans-text'),
+            ttCharsBlock: document.getElementById('tt-chars-breakdown'),
+            interactionArea: document.getElementById('interaction-area'),
+            btnInfo: document.getElementById('btn-info'),
+            modalInfo: document.getElementById('info-modal'),
+            btnCloseModal: document.getElementById('btn-close-modal')
+        };
+
+        // --- CORE FUNCTIONS ---
+
+        function wrapText(text) {
+            if (!text) return '';
+            let formattedText = text.replace(/\n/g, '<br>');
+            let result = '';
+            let i = 0;
+            
+            while (i < formattedText.length) {
+                if (formattedText[i] === '<') {
+                    let end = formattedText.indexOf('>', i);
+                    result += formattedText.substring(i, end + 1);
+                    i = end + 1;
+                    continue;
+                }
+                
+                if (!/[\u4E00-\u9FA5]/.test(formattedText[i])) {
+                    result += formattedText[i];
+                    i++;
+                    continue;
+                }
+                
+                let matchFound = false;
+                for (let len = 6; len >= 2; len--) {
+                    if (i + len <= formattedText.length) {
+                        let wordCandidate = formattedText.substring(i, i + len);
+                        if (wordsDict[wordCandidate]) {
+                            result += `<span class="char-interactive" data-word="${wordCandidate}">${wordCandidate}</span>`;
+                            i += len;
+                            matchFound = true;
+                            break;
+                        }
+                    }
+                }
+                
+                if (!matchFound) {
+                    let char = formattedText[i];
+                    result += `<span class="char-interactive" data-word="${char}">${char}</span>`;
+                    i++;
+                }
+            }
+            return result;
+        }
+
+        ui.titleMain.innerHTML = wrapText("HSK 4 听力");
+        ui.titleSub.innerHTML = wrapText("第二课：真正的朋友");
+
+        function toggleTrans(id) {
+            const el = document.getElementById(id);
+            if (el.style.display === 'none' || el.style.display === '') {
+                el.style.display = 'block';
+            } else {
+                el.style.display = 'none';
+            }
+        }
+
+        function renderView() {
+            ui.introScreen.style.display = 'none';
+            ui.questionScreen.style.display = 'none';
+            ui.resultsScreen.style.display = 'none';
+            
+            // Navegação global: Sempre visível, independente da tela
+            ui.navigationBar.style.display = 'flex';
+
+            if (currentIndex >= questionsData.length) {
+                renderResults();
+            } else {
+                const currentItem = questionsData[currentIndex];
+                if (currentItem.type === 'intro') {
+                    renderIntroScreen(currentItem);
+                } else {
+                    renderQuestionScreen(currentItem);
+                }
+            }
+
+            // Atualiza o estado dos botões da navegação
+            ui.btnPrev.disabled = currentIndex === 0;
+            
+            if (currentIndex >= questionsData.length) {
+                // Tela de resultados
+                ui.btnNext.innerHTML = 'Fim do Teste';
+                ui.btnNext.style.backgroundColor = "#e2e8f0";
+                ui.btnNext.style.color = "#94a3b8";
+                ui.btnNext.style.borderColor = "#e2e8f0";
+                ui.btnNext.disabled = true;
+            } else if (currentIndex === questionsData.length - 1) {
+                ui.btnNext.innerHTML = 'Finalizar Teste <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+                ui.btnNext.style.backgroundColor = "var(--color-primary)";
+                ui.btnNext.style.color = "#fff";
+                ui.btnNext.style.borderColor = "var(--color-primary)";
+                ui.btnNext.disabled = false;
+            } else {
+                ui.btnNext.innerHTML = 'Próximo <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
+                ui.btnNext.style.backgroundColor = "white";
+                ui.btnNext.style.color = "var(--text-muted)";
+                ui.btnNext.style.borderColor = "#cbd5e1";
+                ui.btnNext.disabled = false;
+            }
+
+            // Define parte anterior e próxima parte
+            let nextPartIdx = -1;
+            let prevPartIdx = -1;
+            
+            for (let i = currentIndex + 1; i < questionsData.length; i++) {
+                if (questionsData[i].type === 'intro') { nextPartIdx = i; break; }
+            }
+            
+            // Permite buscar a "Parte Anterior" mesmo a partir da tela de resultados
+            let startSearchIdx = Math.min(currentIndex - 1, questionsData.length - 1);
+            for (let i = startSearchIdx; i >= 0; i--) {
+                if (questionsData[i].type === 'intro') { prevPartIdx = i; break; }
+            }
+
+            ui.btnNextPart.disabled = nextPartIdx === -1;
+            ui.btnPrevPart.disabled = prevPartIdx === -1;
+            
+            ui.btnNextPart.onclick = () => { if (nextPartIdx !== -1) { currentIndex = nextPartIdx; renderView(); hideTooltip(); } };
+            ui.btnPrevPart.onclick = () => { if (prevPartIdx !== -1) { currentIndex = prevPartIdx; renderView(); hideTooltip(); } };
+        }
+
+        function renderIntroScreen(data) {
+            ui.introScreen.style.display = 'flex';
+            
+            ui.part.innerHTML = wrapText(data.title);
+            ui.progress.innerHTML = "";
+            
+            ui.introTitle.innerHTML = wrapText(data.title);
+            ui.introTitlePy.innerText = data.titlePinyin;
+
+            ui.introInstructions.innerHTML = wrapText(data.instructions);
+            ui.introInstructionsPy.innerText = data.instructionsPinyin;
+            
+            let examplesHtml = "";
+            data.examples.forEach((ex, idx) => {
+                let audPyId = `ex-aud-py-${idx}`;
+                let audTrId = `ex-aud-tr-${idx}`;
+                let qPyId = `ex-q-py-${idx}`;
+                let qTrId = `ex-q-tr-${idx}`;
+
+                examplesHtml += `
+                    <div class="example-box">
+                        <div class="example-label">Exemplo ${idx + 1}</div>
+                        
+                        <div class="chinese-text" style="font-size: 20px;">${wrapText(ex.audio)}</div>
+                        <div style="display:flex; gap:8px; margin-top:8px;">
+                            <button class="btn-translate-inline" onclick="toggleTrans('${audPyId}')">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 19 7-14 7 14"/><path d="M8 13h8"/></svg> Pinyin
+                            </button>
+                            <button class="btn-translate-inline" onclick="toggleTrans('${audTrId}')">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg> Tradução
+                            </button>
+                        </div>
+                        <div id="${audPyId}" class="pinyin-display" style="color:#059669; font-size: 16px; margin-bottom:10px; display:none;">${ex.pinyin}</div>
+                        <div id="${audTrId}" class="translation-display" style="margin-bottom: 20px; font-size: 16px;">${ex.trans}</div>
+                        
+                        <div class="chinese-text" style="font-size: 20px; margin-top:15px;">${wrapText(ex.q)}</div>
+                        <div style="display:flex; gap:8px; margin-top:8px;">
+                            <button class="btn-translate-inline" onclick="toggleTrans('${qPyId}')">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 19 7-14 7 14"/><path d="M8 13h8"/></svg> Pinyin
+                            </button>
+                            <button class="btn-translate-inline" onclick="toggleTrans('${qTrId}')">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg> Tradução
+                            </button>
+                        </div>
+                        <div id="${qPyId}" class="pinyin-display" style="color:#059669; font-size: 16px; margin-bottom:10px; display:none;">${ex.qPinyin}</div>
+                        <div id="${qTrId}" class="translation-display" style="margin-bottom: 15px; font-size: 16px;">${ex.qTrans}</div>
+                        
+                        <div style="color:var(--color-gold); font-weight:bold; font-size: 18px; margin-top: 15px;">[ Resposta: ${wrapText(ex.ans)} ]</div>
+                    </div>
+                `;
+            });
+            ui.introExamples.innerHTML = examplesHtml;
+        }
+
+        function renderQuestionScreen(q) {
+            ui.questionScreen.style.display = 'flex';
+            
+            let qNumber = `Questão ${q.id} de 22`;
+            ui.progress.innerHTML = qNumber;
+            
+            let partText = q.part === 1 ? "第一部分" : (q.part === 2 ? "第二部分" : "第三部分");
+            ui.part.innerHTML = wrapText(partText);
+
+            // Resets
+            ui.scriptBlock.style.display = 'none';
+            ui.scriptPinyin.style.display = 'none';
+            ui.instPinyin.style.display = 'none';
+            ui.qPinyin.style.display = 'none';
+            
+            ui.instTrans.style.display = 'none';
+            ui.scriptTrans.style.display = 'none';
+            ui.qTrans.style.display = 'none';
+
+            ui.expDisplay.style.display = 'none';
+            ui.btnExp.style.display = 'none';
+            
+            ui.btnTglScript.classList.remove('active');
+            
+            const isChecked = checkedAnswers[currentIndex];
+            ui.btnCheck.disabled = !Number.isInteger(userAnswers[currentIndex]) || isChecked;
+            ui.btnCheck.innerHTML = isChecked ? 'Corrigido <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>' : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Checar Resposta';
+
+            // Texts
+            ui.instChars.innerHTML = wrapText(q.instructionChar);
+            ui.instPinyin.innerText = q.instructionPinyin;
+            ui.instTrans.innerText = q.instructionTrans;
+
+            ui.scriptChars.innerHTML = wrapText(q.audioChar);
+            ui.scriptPinyin.innerText = q.audioPinyin;
+            ui.scriptTrans.innerText = q.audioTrans;
+            
+            ui.qChars.innerHTML = wrapText(q.qChar);
+            ui.qPinyin.innerText = q.qPinyin;
+            ui.qTrans.innerText = q.qTrans;
+
+            // Options Individuais
+            ui.optionsArea.innerHTML = '';
+            
+            if (q.type === 'tf') {
+                ui.optionsArea.className = 'options-container tf-mode';
+            } else {
+                ui.optionsArea.className = 'options-container';
+            }
+
+            q.options.forEach((optText, index) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'option-wrapper';
+                wrapper.style.width = q.type === 'tf' ? 'auto' : '100%';
+
+                const btn = document.createElement('div');
+                btn.className = `option-btn ${q.type === 'tf' ? 'tf-btn' : ''}`;
+                
+                let optionLetter = q.type === 'tf' ? '' : `${String.fromCharCode(65+index)}: `;
+                btn.innerHTML = q.type === 'tf' ? optText : `<strong>${optionLetter}</strong>&nbsp;${wrapText(optText)}`;
+                
+                if (userAnswers[currentIndex] === index) {
+                    btn.classList.add('selected');
+                }
+                
+                if (isChecked) {
+                    btn.classList.add('locked');
+                    if (index === q.correctAnswer) {
+                        btn.classList.add('is-correct');
+                    } else if (userAnswers[currentIndex] === index) {
+                        btn.classList.add('is-incorrect');
+                    }
+                } else {
+                    btn.onclick = () => selectOption(index, btn);
+                }
+
+                wrapper.appendChild(btn);
+
+                // IMPORTANTE: Só adiciona botões de Tradução/Pinyin se a opção NÃO for do tipo Verdadeiro ou Falso (tf).
+                if (q.type !== 'tf') {
+                    const controls = document.createElement('div');
+                    controls.className = 'option-controls';
+                    
+                    let pyId = `opt-py-${index}`;
+                    let trId = `opt-tr-${index}`;
+
+                    controls.innerHTML += `<button class="btn-translate-inline" onclick="toggleTrans('${pyId}')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 19 7-14 7 14"/><path d="M8 13h8"/></svg> Pinyin</button>`;
+                    controls.innerHTML += `<button class="btn-translate-inline" onclick="toggleTrans('${trId}')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg> Tradução</button>`;
+                    wrapper.appendChild(controls);
+
+                    if (q.optionsPinyin) {
+                        const pyDiv = document.createElement('div');
+                        pyDiv.id = pyId;
+                        pyDiv.className = 'pinyin-display';
+                        pyDiv.innerText = q.optionsPinyin[index];
+                        pyDiv.style.borderTop = 'none';
+                        pyDiv.style.paddingTop = '0';
+                        pyDiv.style.display = 'none';
+                        wrapper.appendChild(pyDiv);
+                    }
+
+                    const trDiv = document.createElement('div');
+                    trDiv.id = trId;
+                    trDiv.className = 'translation-display';
+                    trDiv.innerText = q.optionsTrans[index];
+                    trDiv.style.borderTop = 'none';
+                    trDiv.style.paddingTop = '0';
+                    wrapper.appendChild(trDiv);
+                }
+
+                ui.optionsArea.appendChild(wrapper);
+            });
+
+            // Explanation
+            ui.expDisplay.innerHTML = `<h4><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg> Explicação:</h4>${q.explanation}`;
+            if (isChecked) ui.btnExp.style.display = 'flex';
+        }
+
+        function selectOption(index, element) {
+            if (checkedAnswers[currentIndex]) return; 
+
+            userAnswers[currentIndex] = index;
+            const allBtns = ui.optionsArea.querySelectorAll('.option-btn');
+            allBtns.forEach(b => b.classList.remove('selected'));
+            element.classList.add('selected');
+            
+            ui.btnCheck.disabled = false;
+        }
+
+        function checkAnswer() {
+            if (checkedAnswers[currentIndex]) return;
+            const q = questionsData[currentIndex];
+            checkedAnswers[currentIndex] = true;
+            ui.btnCheck.disabled = true;
+            ui.btnCheck.innerHTML = 'Corrigido <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+            ui.btnExp.style.display = 'flex';
+            
+            const allBtns = ui.optionsArea.querySelectorAll('.option-btn');
+            allBtns.forEach((btn, index) => {
+                btn.classList.add('locked');
+                if (index === q.correctAnswer) {
+                    btn.classList.add('is-correct');
+                } else if (userAnswers[currentIndex] === index) {
+                    btn.classList.add('is-incorrect');
+                }
+            });
+        }
+
+        function renderResults() {
+            ui.introScreen.style.display = 'none';
+            ui.questionScreen.style.display = 'none';
+            ui.resultsScreen.style.display = 'flex';
+            
+            ui.progress.innerText = "Finalizado";
+            ui.part.innerText = "Resultados";
+
+            let correctCount = 0;
+            let totalQs = 0;
+            let listHtml = "";
+
+            questionsData.forEach((q, index) => {
+                if (q.type === 'intro') return;
+                
+                totalQs++;
+                let statusClass = "unanswered";
+                let statusIcon = '<div class="status-badge unanswered"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg> Não respondida</div>';
+
+                if (checkedAnswers[index]) {
+                    if (userAnswers[index] === q.correctAnswer) {
+                        correctCount++;
+                        statusClass = "correct";
+                        statusIcon = '<div class="status-badge correct"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg> Correto</div>';
+                    } else {
+                        statusClass = "incorrect";
+                        statusIcon = '<div class="status-badge incorrect"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg> Errado</div>';
+                    }
+                }
+
+                let correctAnsText = q.options[q.correctAnswer];
+                if(q.type === 'mc') correctAnsText = String.fromCharCode(65+q.correctAnswer) + " " + correctAnsText;
+
+                listHtml += `
+                    <div class="result-item ${statusClass}">
+                        <div style="font-size: 16px; font-weight: bold; color: var(--text-main);">Questão ${q.id}</div>
+                        <div style="color: var(--text-muted); font-size: 14px;">Gabarito: <strong style="color: var(--color-gold);">${correctAnsText}</strong></div>
+                        ${statusIcon}
+                    </div>
+                `;
+            });
+
+            ui.resultsScore.innerText = `${correctCount} / ${totalQs}`;
+            let percentage = Math.round((correctCount / totalQs) * 100);
+            ui.resultsPercentage.innerText = `${percentage}% de aproveitamento`;
+            ui.resultsList.innerHTML = listHtml;
+        }
+
+        // --- TOOLTIP LOGIC ---
+        function showTooltip(e, word, type) {
+            let data = wordsDict[word] || charDict[word];
+            
+            if (!data) data = { p: "...", t: "N/A" };
+            
+            if (type === 'left') {
+                ui.ttPinyin.innerText = data.p;
+                ui.ttPinyin.style.display = 'block';
+                ui.ttTrans.innerText = data.t;
+                
+                ui.ttCharsBlock.innerHTML = '';
+                if (word.length > 1) {
+                    for (let i = 0; i < word.length; i++) {
+                        let c = word[i];
+                        let cData = charDict[c] || {p:"...", t:"N/A"};
+                        ui.ttCharsBlock.innerHTML += `
+                            <div class="tt-char-item">
+                                <strong>${c}</strong> <span>(${cData.p})</span> - ${cData.t}
+                            </div>
+                        `;
+                    }
+                }
+            } else if (type === 'right') {
+                ui.ttPinyin.style.display = 'none';
+                ui.ttTrans.innerText = data.t;
+                ui.ttCharsBlock.innerHTML = ''; 
+            }
+
+            const x = e.clientX;
+            const y = e.clientY;
+            
+            let leftPos = x + 15;
+            let topPos = y + 15;
+            
+            ui.tooltip.style.display = 'block';
+            const ttRect = ui.tooltip.getBoundingClientRect();
+            
+            if (leftPos + ttRect.width > window.innerWidth) {
+                leftPos = x - ttRect.width - 15;
+            }
+            if (topPos + ttRect.height > window.innerHeight) {
+                topPos = y - ttRect.height - 15;
+            }
+
+            ui.tooltip.style.left = `${leftPos}px`;
+            ui.tooltip.style.top = `${topPos}px`;
+        }
+
+        function hideTooltip() {
+            ui.tooltip.style.display = 'none';
+        }
+
+        // --- EVENT LISTENERS ---
+        
+        ui.btnStartPart.onclick = () => { currentIndex++; renderView(); hideTooltip(); };
+        ui.btnPrev.onclick = () => { if (currentIndex > 0) { currentIndex--; renderView(); hideTooltip(); } };
+        ui.btnNext.onclick = () => { if (currentIndex < questionsData.length) { currentIndex++; renderView(); hideTooltip(); } };
+
+        ui.btnCheck.onclick = checkAnswer;
+
+        ui.btnTglScript.onclick = function() {
+            const isHidden = ui.scriptBlock.style.display === 'none';
+            ui.scriptBlock.style.display = isHidden ? 'block' : 'none';
+            this.classList.toggle('active', isHidden);
+        };
+
+        ui.btnExp.onclick = () => {
+            ui.expDisplay.style.display = ui.expDisplay.style.display === 'block' ? 'none' : 'block';
+        };
+
+        document.querySelector('.simulator-wrapper').addEventListener('mousedown', (e) => {
+            if (e.target.classList.contains('char-interactive')) {
+                const word = e.target.getAttribute('data-word');
+                if (e.button === 0) { 
+                    showTooltip(e, word, 'left');
+                } else if (e.button === 2) { 
+                    showTooltip(e, word, 'right');
+                }
+            } else {
+                hideTooltip();
+            }
+        });
+
+        document.querySelector('.simulator-wrapper').addEventListener('contextmenu', (e) => {
+            if (e.target.classList.contains('char-interactive')) {
+                e.preventDefault();
+            }
+        });
+
+        ui.btnInfo.onclick = () => ui.modalInfo.style.display = 'flex';
+        ui.btnCloseModal.onclick = () => ui.modalInfo.style.display = 'none';
+
+        ui.interactionArea.addEventListener('scroll', hideTooltip);
+
+        // Start
+        renderView();
+
+    </script>
+</body>
+</html>
